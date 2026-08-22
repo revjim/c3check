@@ -511,3 +511,24 @@ describe("sharedChainRows", () => {
     }
   });
 });
+
+describe("a claim carried by a death bridge", () => {
+  it("says so in the why column instead of asserting the parent test", () => {
+    const bridged: Person[] = [
+      {
+        id: "g0",
+        label: "G0",
+        birthDate: "1890-04-01",
+        birthRegion: "canada",
+        deathDate: "1945-06-01",
+        facts: { ceasedBritishSubject: false },
+      },
+      { id: "g1", label: "G1", birthDate: "1920-05-05", birthRegion: "outside" },
+    ];
+    const result = classifyChain(bridged);
+    expect(result.statuses[1].via).toBe("3(1.3)");
+    const rows = chainRows(result);
+    expect(rows[1].why).toContain("subsection 3(1.3)");
+    expect(rows[1].why).toContain("because the parent died first");
+  });
+});

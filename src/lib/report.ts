@@ -311,7 +311,14 @@ function citizenAsOf(status: Status): string {
  */
 function whyOf(status: Status): string {
   if (status.paragraph !== null) {
-    return ruleTitleFor(status.paragraph) ?? outcomeWord(status);
+    const title = ruleTitleFor(status.paragraph) ?? outcomeWord(status);
+    // The title states the paragraph's own parent test, and a claim carried by
+    // one of the "citizen despite death of parent" subsections does not satisfy
+    // that test on its face. Saying so is the difference between a row a reader
+    // can check and one that looks like the tool misread the dates.
+    return status.via === null
+      ? title
+      : `${title}, reached by way of subsection ${status.via} because the parent died first`;
   }
   switch (status.outcome) {
     case "qualifies":

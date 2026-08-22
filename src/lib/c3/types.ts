@@ -302,11 +302,33 @@ export type Status = {
   effectiveDate: IsoDate | null;
   /** `3(7)(k)`, or null where the paragraph has no deeming rule. */
   deemingProvision: string | null;
+  /**
+   * The "citizen despite death of parent" subsection the claim runs through,
+   * `3(1.2)` to `3(1.5)`, or null where the paragraph reached them unaided.
+   * Load-bearing in the report: without it the chain table states the
+   * paragraph's own parent test as the reason, and for a bridged claim that
+   * test is not satisfied on its face.
+   */
+  via: string | null;
   remediedBy: Amendment | null;
   /** Became a citizen on 1947-01-01 under the 1946 Act, the literal (q) parent test. */
   became1947ActCitizen: boolean;
   /** Became a citizen on 1949-04-01 under s. 44A, the literal (r) parent test. */
   became1949ActCitizen: boolean;
+  /**
+   * The subsection 3(1.3) counterfactual: they died before 1 January 1947 and so
+   * did not become a citizen that day, but would have been one had the 1946 Act
+   * come into force immediately before their death.
+   */
+  wouldHave1947ActCitizen: boolean;
+  /** The same for 3(1.4): s. 44A and 1 April 1949. */
+  wouldHave1949ActCitizen: boolean;
+  /**
+   * Paragraphs among (k) to (n) this person would have been described by but for
+   * dying before the date the paragraph speaks of. The subsection 3(1.2)
+   * counterfactual, and empty for anyone who was alive on their pivot date.
+   */
+  wouldHaveParagraphs: Paragraph[];
   /** 0 for a birth in Canada or Newfoundland, 1 for the first generation abroad. */
   generationAbroad: number;
   /** Paragraphs that also matched but lost to 3(6.3), 3(6.4) or the tie-break. */

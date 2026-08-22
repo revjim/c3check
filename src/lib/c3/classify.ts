@@ -240,9 +240,11 @@ function classifyPerson(
       paragraph: null,
       effectiveDate: null,
       deemingProvision: null,
+      via: null,
       remediedBy: null,
       became1947ActCitizen: false,
       became1949ActCitizen: false,
+      ...NO_COUNTERFACTUAL,
       stopReason: stop,
       missing: [],
       orgId: null,
@@ -273,6 +275,16 @@ function classifyPerson(
     aliveOn,
     formerAct,
   };
+
+  // --- Derived: the "but for their death" counterfactuals ------------------
+
+  // Subsections 3(1.2) to 3(1.4) all turn on the same question: set the death
+  // aside, and would this person have been a citizen? So the counterfactual is
+  // the ordinary calculation with aliveness suppressed. 3(1.3) frames it as the
+  // 1946 Act coming into force "immediately before their death" rather than on
+  // 1 January 1947, which comes to the same thing for every fact this engine
+  // holds; the facts a family can answer are about the person, not the date.
+  const counterfactual = deathBeforePivotCounterfactual(ctx);
 
   // --- Run every rule ------------------------------------------------------
 
@@ -407,9 +419,11 @@ function classifyPerson(
       paragraph: null,
       effectiveDate: null,
       deemingProvision: null,
+      via: null,
       remediedBy: null,
       became1947ActCitizen,
       became1949ActCitizen,
+      ...counterfactual,
       stopReason: null,
       missing,
       orgId: null,
@@ -434,9 +448,11 @@ function classifyPerson(
         paragraph: null,
         effectiveDate: formerAct.from,
         deemingProvision: null,
+        via: null,
         remediedBy: "pre-existing",
         became1947ActCitizen,
         became1949ActCitizen,
+        ...counterfactual,
         stopReason: null,
         missing: [],
         orgId: null,
@@ -448,9 +464,11 @@ function classifyPerson(
       paragraph: null,
       effectiveDate: null,
       deemingProvision: null,
+      via: null,
       remediedBy: null,
       became1947ActCitizen,
       became1949ActCitizen,
+      ...counterfactual,
       stopReason: null,
       missing: [],
       orgId: null,
@@ -495,6 +513,7 @@ function classifyPerson(
     paragraph: winner,
     effectiveDate,
     deemingProvision,
+    via: payload.via ?? null,
     remediedBy,
     // Deliberately not widened to "anyone deemed a citizen as of 1947-01-01".
     // Paragraph (q)'s parent test is literal, and the reading that extends it to
@@ -502,6 +521,7 @@ function classifyPerson(
     // the two apart so the trace can say which one it used.
     became1947ActCitizen,
     became1949ActCitizen,
+    ...counterfactual,
     stopReason: null,
     missing: [],
     orgId: orgIdFor(winner, generationAbroad, person.birthDate),
@@ -675,6 +695,87 @@ function formerActCitizenship(
   return {
     state: "not-citizen",
     why: "born outside Canada, with no registration of the birth under the former Act and no Canadian domicile on the relevant date",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// "But for their death"
+// ---------------------------------------------------------------------------
+
+/** What subsections 3(1.2) to 3(1.4) need to know about a predeceased ancestor. */
+type DeathCounterfactual = {
+  wouldHave1947ActCitizen: boolean;
+  wouldHave1949ActCitizen: boolean;
+  wouldHaveParagraphs: Paragraph[];
+};
+
+const NO_COUNTERFACTUAL: DeathCounterfactual = {
+  wouldHave1947ActCitizen: false,
+  wouldHave1949ActCitizen: false,
+  wouldHaveParagraphs: [],
+};
+
+/** Subsection 3(1.2): "would have been a citizen under any of paragraphs (1)(k) to (n)". */
+const K_TO_N: Paragraph[] = ["k", "l", "m", "n"];
+
+/**
+ * Set the death aside and ask the ordinary questions again.
+ *
+ * Three of the "citizen despite death of parent" subsections turn on a
+ * counterfactual about the *parent*, not the applicant: 3(1.2) asks whether the
+ * parent would have been a citizen under paragraphs (k) to (n), and 3(1.3) and
+ * 3(1.4) whether they would have become a citizen on 1 January 1947 or 1 April
+ * 1949. Without this the engine could never answer, because the death is
+ * exactly what stops (d), (m), (n) and the 1946 Act reaching them, and so the
+ * bridges written to carry the claim past a death were unreachable in the cases
+ * they were written for.
+ *
+ * 3(1.3) puts it as the 1946 Act coming into force "immediately before their
+ * death" rather than on 1 January 1947. For every fact this engine holds that
+ * comes to the same thing: the questions are about the person, whether they
+ * were born in Canada and whether they were still a British subject, and none
+ * of them moves with the date.
+ *
+ * Nothing here is recorded against the person's own outcome. IRCC's longstanding
+ * position, restated at ATIP p. 133, is that "deceased persons cannot be
+ * Canadian citizens nor acquire Canadian citizenship", and these subsections do
+ * not disturb it. They make the *descendant* a citizen, which is the only place
+ * the result is used.
+ */
+function deathBeforePivotCounterfactual(ctx: RuleContext): DeathCounterfactual {
+  const death = ctx.person.deathDate;
+  if (death === undefined || !isBefore(death, ctx.pivot)) return NO_COUNTERFACTUAL;
+
+  const alive = () => true;
+  const formerAct = formerActCitizenship(
+    ctx.person,
+    ctx.place,
+    ctx.pivot,
+    ctx.bool,
+    alive,
+  );
+  const asIfAlive: RuleContext = { ...ctx, aliveOn: alive, formerAct };
+
+  // Paragraph (k) needs no counterfactual, it already describes someone who did
+  // not become a citizen in 1947, so a (k) who died first is still a (k) and is
+  // here only because 3(1.2) names the whole range.
+  const matched = RULES.filter(
+    (rule) =>
+      K_TO_N.includes(rule.paragraph) && rule.test(asIfAlive).kind === "match",
+  ).map((rule) => rule.paragraph);
+
+  // A bar is not suspended by the counterfactual. Someone who made a declaration
+  // of alienage "would have been a citizen" in no sense the Act recognises, and
+  // letting the death bridges step over 3(2.1) would revive every line the bar
+  // is there to end.
+  const { barred } = applyBars(asIfAlive, matched);
+
+  return {
+    wouldHave1947ActCitizen:
+      formerAct.state === "citizen" && formerAct.from === ACT_1947,
+    wouldHave1949ActCitizen:
+      formerAct.state === "citizen" && formerAct.from === NFLD_UNION,
+    wouldHaveParagraphs: matched.filter((p) => !barred.includes(p)),
   };
 }
 

@@ -517,15 +517,16 @@ describe("a line that has not reached Canada yet", () => {
   });
 
   it("does not claim incompleteness where an anchor exists and simply failed", () => {
-    // Born in Canada before 1947, kept British subject status, died before the
-    // 1946 Act reached them. There is an anchor; it just leads nowhere.
+    // Born in Canada before 1947, ceased to be a British subject, so a (k) but
+    // for the declaration of alienage that bars it. There is an anchor; it just
+    // leads nowhere. Death is deliberately not the dead end here: subsection
+    // 3(1.3) carries a claim past one, which is what the tests below check.
     const deadEnd: Person[] = [
       {
         id: "g0",
         birthDate: "1880-01-01",
         birthRegion: "canada",
-        deathDate: "1930-01-01",
-        facts: { ceasedBritishSubject: false },
+        facts: { ceasedBritishSubject: true, declarationOfAlienage: true },
       },
       { id: "g1", birthDate: "1910-01-01", birthRegion: "outside" },
     ];
@@ -667,5 +668,104 @@ describe("chain-level aggregation", () => {
 
   it("rejects an empty chain rather than inventing an applicant", () => {
     expect(() => classifyChain([])).toThrow(/at least one person/);
+  });
+});
+
+describe("citizen despite death of parent", () => {
+  // Reported on r/CanadianbyDescent: the engine stopped a claim dead at a
+  // Canadian-born grandparent who died before 1947, on the reasoning that they
+  // never became a citizen and that dying is not ceasing to be a British
+  // subject. Both halves are right. The conclusion was not: subsections 3(1.2)
+  // to 3(1.4) exist for exactly this, and were unreachable in the cases they
+  // were written for.
+  const diedBefore1947: Person[] = [
+    {
+      id: "g0",
+      label: "G0",
+      birthDate: "1890-04-01",
+      birthRegion: "canada",
+      deathDate: "1945-06-01",
+      facts: { ceasedBritishSubject: false },
+    },
+    { id: "g1", label: "G1", birthDate: "1920-05-05", birthRegion: "outside" },
+    { id: "g2", label: "G2", birthDate: "1955-05-05", birthRegion: "outside" },
+  ];
+
+  it("carries a (q) past a Canadian parent who died before 1947, by 3(1.3)", () => {
+    expect(paragraphs(diedBefore1947)).toEqual([null, "q", "g"]);
+    expect(outcomes(diedBefore1947)).toEqual(["fails", "qualifies", "qualifies"]);
+  });
+
+  it("cites 3(1.3) in the child's trace rather than reaching the answer silently", () => {
+    const g1 = classifyChain(diedBefore1947).statuses[1];
+    expect(g1.trace.some((t) => t.provision === "3(1.3)")).toBe(true);
+  });
+
+  it("does not make the deceased ancestor a citizen", () => {
+    // IRCC's longstanding position, ATIP p. 133: deceased persons cannot be
+    // Canadian citizens. The bridges make the descendant one, not the ancestor.
+    const g0 = classifyChain(diedBefore1947).statuses[0];
+    expect(g0.outcome).toBe("fails");
+    expect(g0.effectiveDate).toBeNull();
+  });
+
+  it("reaches the same answer whether the ancestor died before 1947 or lived", () => {
+    const survived = diedBefore1947.map((p) =>
+      p.id === "g0" ? { ...p, deathDate: undefined } : p,
+    );
+    // The living anchor is a (d), which the dead one cannot be. What must match
+    // is everything downstream of them.
+    expect(paragraphs(survived).slice(1)).toEqual(
+      paragraphs(diedBefore1947).slice(1),
+    );
+  });
+
+  it("does not rescue a line whose anchor ceased to be a British subject and was barred", () => {
+    const barred = diedBefore1947.map((p) =>
+      p.id === "g0"
+        ? { ...p, facts: { ceasedBritishSubject: true, declarationOfAlienage: true } }
+        : p,
+    );
+    expect(outcomes(barred)).toEqual(["fails", "fails", "fails"]);
+  });
+
+  it("carries an (r) past a Newfoundland parent who died before the union, by 3(1.4)", () => {
+    const nfld: Person[] = [
+      {
+        id: "g0",
+        birthDate: "1890-04-01",
+        birthRegion: "newfoundland",
+        deathDate: "1945-06-01",
+        facts: { ceasedBritishSubject: false },
+      },
+      { id: "g1", birthDate: "1925-05-05", birthRegion: "outside" },
+    ];
+    const result = classifyChain(nfld);
+    expect(result.statuses[1].paragraph).toBe("r");
+    expect(result.statuses[1].trace.some((t) => t.provision === "3(1.4)")).toBe(true);
+  });
+
+  it("carries an (o) past a parent who would have been an (m) but for their death, by 3(1.2)", () => {
+    // Born abroad, ordinarily resident in Canada on 1 January 1947, except that
+    // they died in 1945, and paragraph (m) describes a status *on* that date.
+    const wouldBeM: Person[] = [
+      {
+        id: "g0",
+        birthDate: "1900-01-01",
+        birthRegion: "outside",
+        deathDate: "1945-06-01",
+        facts: {
+          livedInCanadaOrNewfoundland: true,
+          britishSubjectOnPivot: true,
+          ordinarilyResidentOnPivot: true,
+          canadianDomicileOnPivot: false,
+          naturalizedInCanada: false,
+        },
+      },
+      { id: "g1", birthDate: "1930-01-01", birthRegion: "outside" },
+    ];
+    const result = classifyChain(wouldBeM);
+    expect(result.statuses[1].paragraph).toBe("o");
+    expect(result.statuses[1].trace.some((t) => t.provision === "3(1.2)")).toBe(true);
   });
 });

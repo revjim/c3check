@@ -608,17 +608,31 @@ function derivedPreUnionRule(
 
   if (viaParentParagraph) {
     const wanted: Paragraph[] = paragraph === "o" ? ["k", "m"] : ["l", "n"];
-    if (!parentUnder(ctx.parent, wanted)) {
+    const parentIs = parentUnder(ctx.parent, wanted);
+    // Subsection 3(1.2) reaches a parent who "but for his or her death, would
+    // have been a citizen under any of paragraphs (1)(k) to (n)". Paragraphs (m)
+    // and (n) describe a person's status *on* the pivot date, so a parent who
+    // died first is not one, and without the counterfactual this branch would
+    // refuse the very claim 3(1.2) was written to allow.
+    const parentWouldBe =
+      !parentIs &&
+      ctx.parent?.deathDate != null &&
+      ctx.parent.wouldHaveParagraphs.some((p) => wanted.includes(p));
+    if (!parentIs && !parentWouldBe) {
       return no(
         `parent is not a citizen under paragraph ${wanted
           .map((p) => `(${p})`)
-          .join(" or ")}`,
+          .join(" or ")}, and would not have been one but for their death`,
       );
     }
-    const bridge = parentPredeceasedEffect(ctx.parent) ? "3(1.2)" : undefined;
+    const bridge =
+      parentWouldBe || parentPredeceasedEffect(ctx.parent) ? "3(1.2)" : undefined;
+    const under = parentWouldBe
+      ? `a parent who, but for dying on ${ctx.parent?.deathDate}, would have been a citizen under paragraph (${ctx.parent?.wouldHaveParagraphs.find((p) => wanted.includes(p))})`
+      : `a parent who is a citizen under paragraph (${ctx.parent?.paragraph})`;
     return {
       kind: "match",
-      because: `born outside Canada and Newfoundland on ${ctx.birthDate}, before ${pivot}, to a parent who is a citizen under paragraph (${ctx.parent?.paragraph}), and did not become a citizen on that day${
+      because: `born outside Canada and Newfoundland on ${ctx.birthDate}, before ${pivot}, to ${under}, and did not become a citizen on that day${
         bridge
           ? `; the parent died before the deeming date, so the claim runs through ${bridge}`
           : ""
@@ -644,13 +658,25 @@ function derivedPreUnionRule(
     parent.paragraph !== null &&
     (nfld ? ["l", "n", "p", "r"] : ["k", "m", "o", "q"]).includes(parent.paragraph);
 
-  if (!literal && !deemed) {
+  // Subsections 3(1.3) and 3(1.4), and the reason this paragraph reaches anyone
+  // whose Canadian parent died before 1947 at all. The parent test above asks
+  // whether the parent *became* a citizen on the pivot date, and someone who
+  // died first did not: not under the 1946 Act, which made citizens of British
+  // subjects living on 1 January 1947, and not under paragraph (k) either,
+  // because dying is not ceasing to be a British subject. 3(1.3) supplies the
+  // counterfactual, "if that Act had come into force immediately before their
+  // death", and carries the claim to the child regardless.
+  const predeceased = nfld
+    ? parent?.wouldHave1949ActCitizen === true
+    : parent?.wouldHave1947ActCitizen === true;
+
+  if (!literal && !deemed && !predeceased) {
     return no(
       `parent did not become a citizen on ${pivot}${
         nfld
           ? " under section 44A of the Canadian Citizenship Act"
           : " under the Canadian Citizenship Act, S.C. 1946, c. 15"
-      }`,
+      }, and would not have done so but for their death`,
     );
   }
 
@@ -663,15 +689,23 @@ function derivedPreUnionRule(
     flags.push(CONSECUTIVE(nfld ? "r" : "q"));
   }
 
-  const bridge = parentPredeceasedEffect(parent) ? (nfld ? "3(1.4)" : "3(1.3)") : undefined;
-  return {
-    kind: "match",
-    because: literal
-      ? `born outside Canada and Newfoundland on ${ctx.birthDate} to a parent who became a citizen on ${pivot} under the Canadian Citizenship Act, and did not become a citizen that day`
-      : `born outside Canada and Newfoundland on ${ctx.birthDate} to a parent who is deemed a citizen as of ${pivot} under paragraph (${parent?.paragraph}); IRCC treats such a parent as one who "would have become a citizen" on that day under the 1946 Act`,
-    via: bridge,
-    flags,
-  };
+  const bridge =
+    predeceased || parentPredeceasedEffect(parent)
+      ? nfld
+        ? "3(1.4)"
+        : "3(1.3)"
+      : undefined;
+  const because =
+    literal || deemed
+      ? literal
+        ? `born outside Canada and Newfoundland on ${ctx.birthDate} to a parent who became a citizen on ${pivot} under the Canadian Citizenship Act, and did not become a citizen that day`
+        : `born outside Canada and Newfoundland on ${ctx.birthDate} to a parent who is deemed a citizen as of ${pivot} under paragraph (${parent?.paragraph}); IRCC treats such a parent as one who "would have become a citizen" on that day under the 1946 Act`
+      : `born outside Canada and Newfoundland on ${ctx.birthDate} to a parent who died on ${parent?.deathDate}, before ${pivot}, and so did not become a citizen that day, but who would have been a citizen had the ${
+          nfld
+            ? "Newfoundland provisions of the Canadian Citizenship Act"
+            : "Canadian Citizenship Act"
+        } come into force immediately before their death`;
+  return { kind: "match", because, via: bridge, flags };
 }
 
 /**
