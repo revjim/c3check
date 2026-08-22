@@ -67,7 +67,7 @@ export function SharedResult({ line, code }: { line: SharedLine; code: string })
             generation the result is about.
           </>
         }
-        applicantLabel="the applicant"
+        applicantLabel="applicant"
       />
 
       <section aria-labelledby="vintage" className="mt-12">

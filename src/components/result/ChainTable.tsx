@@ -42,7 +42,11 @@ export function ChainTable({
   rows: ChainRow[];
   heading: string;
   intro: React.ReactNode;
-  /** The badge on the applicant's row. "you" on your own report. */
+  /**
+   * The badge on the applicant's row. "you" on your own report, "applicant" on
+   * a shared one. One word where possible: the pill sits in the narrowest
+   * column and is never allowed to break.
+   */
   applicantLabel: string;
 }) {
   return (
@@ -70,8 +74,14 @@ export function ChainTable({
               >
                 <Td>
                   <span className="font-medium">{row.person}</span>
+                  {/*
+                    Its own line, sized to its text, and never broken. Inline
+                    after the name it had the narrowest column in the table to
+                    fit in, so a two-word label wrapped *inside the pill* and
+                    rendered as two half-pills stacked on top of each other.
+                  */}
                   {row.isApplicant ? (
-                    <span className="ml-2 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
+                    <span className="mt-1 block w-fit whitespace-nowrap rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
                       {applicantLabel}
                     </span>
                   ) : null}
