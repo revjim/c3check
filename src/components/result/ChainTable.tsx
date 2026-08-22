@@ -15,30 +15,42 @@
  * phone: the table scrolls inside its own box rather than making the whole page
  * scroll sideways.
  *
- * Every cell comes from `chainRows` in `src/lib/report.ts`, which the markdown
- * export renders too. Two hand-written versions of the same four columns would
- * disagree with each other by the second change to either.
+ * Every cell comes from a `ChainRow`, built by `chainRows` for a result worked
+ * out in this browser and by `sharedChainRows` for one that arrived as a share
+ * code; the markdown export renders the same rows again. **This component knows
+ * which four columns exist and nothing whatever about where the values came
+ * from**, which is what lets a stranger's link and the real report be one table
+ * rather than two that agree until the next change to either.
+ *
+ * The heading, the intro and the badge are all passed in for the same reason.
+ * "Every generation you entered" and a badge reading "you" are both true of
+ * your own report and both false on somebody else's, and a default here would
+ * put the wrong one on the page by omission.
  *
  * Not shown: the engine's ORG ID, which `PersonCard` surfaces with the criteria
  * IRCC records against it. It needs that context to mean anything.
  */
 
-import type { ChainResult } from "@/lib/c3";
-import { chainRows } from "@/lib/report";
+import type { ChainRow } from "@/lib/report";
 
-export function ChainTable({ result }: { result: ChainResult }) {
-  const rows = chainRows(result);
-
+export function ChainTable({
+  rows,
+  heading,
+  intro,
+  applicantLabel,
+}: {
+  rows: ChainRow[];
+  heading: string;
+  intro: React.ReactNode;
+  /** The badge on the applicant's row. "you" on your own report. */
+  applicantLabel: string;
+}) {
   return (
     <section aria-labelledby="chain" className="mt-12">
       <h2 id="chain" className="text-lg font-semibold tracking-tight">
-        The full chain as an officer will write it up
+        {heading}
       </h2>
-      <p className="mt-2 leading-7 text-muted">
-        Every generation you entered, earliest first, with the paragraph that
-        applies to each and when their citizenship took effect. G0 is the
-        earliest generation in the line.
-      </p>
+      <p className="mt-2 leading-7 text-muted">{intro}</p>
 
       <div className="mt-6 overflow-x-auto rounded-lg border border-border">
         <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
@@ -60,7 +72,7 @@ export function ChainTable({ result }: { result: ChainResult }) {
                   <span className="font-medium">{row.person}</span>
                   {row.isApplicant ? (
                     <span className="ml-2 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
-                      you
+                      {applicantLabel}
                     </span>
                   ) : null}
                 </Td>

@@ -24,15 +24,14 @@
  * block is `print:hidden`, so unlike the sections below it, nothing is lost from a
  * printout by leaving it shut.
  *
- * The clipboard falls back to a hidden textarea and `execCommand`, because
- * `navigator.clipboard` is unavailable over plain HTTP and in a few browsers
- * that people running an old machine to research their grandparents genuinely
- * still use.
+ * The clipboard is `copyText` from `src/lib/clipboard.ts`, which falls back to
+ * a hidden textarea where `navigator.clipboard` is unavailable.
  */
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { buttonClasses } from "@/components/button";
+import { copyText } from "@/lib/clipboard";
 import { Collapsible } from "./Collapsible";
 
 export function ReportActions({
@@ -92,14 +91,7 @@ export function ReportActions({
   );
 
   async function copy() {
-    const text = reportFor();
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    } catch {
-      ok = copyViaTextarea(text);
-    }
+    const ok = await copyText(reportFor());
     setCopied(ok ? "done" : "failed");
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied("idle"), 4000);
@@ -192,23 +184,4 @@ export function ReportActions({
       </div>
     </div>
   );
-}
-
-/** The fallback for a browser or a context where the clipboard API is absent. */
-function copyViaTextarea(text: string): boolean {
-  const field = document.createElement("textarea");
-  field.value = text;
-  field.setAttribute("readonly", "");
-  field.style.position = "fixed";
-  field.style.opacity = "0";
-  document.body.append(field);
-  field.select();
-  let ok = false;
-  try {
-    ok = document.execCommand("copy");
-  } catch {
-    ok = false;
-  }
-  field.remove();
-  return ok;
 }

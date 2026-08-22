@@ -34,7 +34,7 @@ export const CONSENT_KEY = "c3check.consent.v1";
 export const DRAFT_KEY = "c3check.draft.v1";
 
 /** Last substantive revision of /terms and /privacy. */
-export const POLICY_UPDATED = "17 August 2026";
+export const POLICY_UPDATED = "22 August 2026";
 
 /**
  * Last substantive change to the tool itself, shown in the footer on every page.
@@ -46,7 +46,7 @@ export const POLICY_UPDATED = "17 August 2026";
  * last time IRCC moved. So bump it when the rules, the sources, or the reasoning
  * change; leave it alone for wording and layout.
  */
-export const SITE_UPDATED = "18 August 2026";
+export const SITE_UPDATED = "22 August 2026";
 
 /**
  * Shown at the foot of a printed report, which leaves the site and loses the

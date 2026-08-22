@@ -101,7 +101,8 @@ export default function TermsPage() {
           <Link href="/privacy" className="text-brand underline underline-offset-4">
             privacy policy
           </Link>
-          , so you remain responsible for it.
+          , so you remain responsible for it. The one thing that can leave is a
+          share code, and only if you ask for one.
         </p>
       </Section>
 

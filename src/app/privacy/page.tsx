@@ -22,6 +22,13 @@ export default function PrivacyPage() {
           There is no account, no database, and no server that receives your
           family details. Everything is calculated on your own device.
         </p>
+        <p className="mt-3 leading-7">
+          One thing can leave, if you ask for it: a share code, which carries
+          the paragraph that applied to each generation, which generation the
+          result is about, and the year the earliest was born. No name, no
+          place, no other date. In full under{" "}
+          <strong className="font-medium">Share codes</strong> below.
+        </p>
       </div>
 
       <Section title="Why it works this way">
@@ -65,7 +72,7 @@ export default function PrivacyPage() {
         <ClearDataButton />
       </Section>
 
-      <Section title="Nothing goes in the URL">
+      <Section title="What goes in the URL">
         <p>
           <strong className="font-medium text-foreground">
             The only thing that ever appears in the URL is a step number.
@@ -78,11 +85,9 @@ export default function PrivacyPage() {
           stored on your device, and cannot be worked out from the address.
         </p>
         <p>
-          c3check also deliberately does not offer shareable result links.
-          Putting a family line into a URL would place it in your browser
-          history, in the history of anyone you sent it to, and in the logs of
-          any service the link passed through. The convenience is not worth
-          that, so results live only in the page you are looking at.
+          The other thing that can appear in a URL is a share code, because a
+          shared result is addressed by its code. That is described under{" "}
+          <strong className="font-medium">Share codes</strong> below.
         </p>
         <p>
           To keep a copy, print the results page, use the button that copies it
@@ -100,6 +105,55 @@ export default function PrivacyPage() {
           anyone who gets a copy, and an email attachment sits on a mail server.
           If a family line is sensitive, treat the file the way you would treat a
           photograph of the certificates it is about.
+        </p>
+      </Section>
+
+      <Section title="Share codes">
+        <p>
+          At the foot of a result there is a button that turns it into a short
+          code, like{" "}
+          <code className="font-mono text-sm">koqqg1870syv1</code>, and the code
+          into a link. Nothing is made until you press it, and pressing it is the
+          only way one comes into existence.
+        </p>
+        <p>A code carries exactly three things:</p>
+        <ul className="ml-5 list-disc space-y-1">
+          <li>
+            one letter for each generation, oldest first, naming the paragraph
+            of section 3 that applied to them or, where no paragraph did, the
+            outcome
+          </li>
+          <li>which generation in the line the result is about</li>
+          <li>the year the earliest generation in the line was born</li>
+        </ul>
+        <p>
+          Plus two check characters, which catch a typo, and a version number,
+          so a code opened years from now still reads with the meanings it was
+          made under.
+        </p>
+        <p>
+          <strong className="font-medium text-foreground">
+            It carries nothing else.
+          </strong>{" "}
+          No name, and no label you typed for a relative. No place. No date
+          apart from that one year, and none of the other generations&apos;
+          birth dates. No answer to any question the interview asked, nothing
+          about what was assumed or what is still unknown, and no document
+          checklist. There is nothing in a code that an interview could be
+          rebuilt from, and no key anywhere that would turn one back into one:
+          it holds conclusions, not the facts they were drawn from. That is
+          enforced by a test rather than promised. The suite builds a family line
+          out of distinctive markers, makes a code from it, and fails the build
+          if any marker survives into the code or comes back out of it.
+        </p>
+        <p>
+          A code is not stored anywhere, including on your own device. It is
+          worked out from the result each time you ask for one, which is why the
+          two keys listed above are still the complete list.
+        </p>
+        <p>
+          Anyone who has the link can open it, and there is no way to withdraw
+          one once it is out.
         </p>
       </Section>
 
@@ -148,6 +202,12 @@ export default function PrivacyPage() {
           cannot see the contents of your interview, because that data never
           leaves your browser and never appears in a URL.
         </p>
+        <p>
+          A shared result is the one page whose address carries anything, and
+          that address is rewritten to a placeholder in your own browser before
+          the event is sent. So what analytics receives is that a shared code
+          was opened, and never which one.
+        </p>
       </Section>
 
       <Section title="Hosting">
@@ -156,7 +216,10 @@ export default function PrivacyPage() {
           logs the requests it serves, including IP addresses and browser user
           agents, for delivery, security, and abuse prevention. That is
           ordinary web-server logging and applies to the page itself, not to
-          anything you type into it.
+          anything you type into it. The address of the page is part of that
+          log, which for a shared result is the code. Unlike the analytics
+          above, a host&apos;s own request log is not something a browser can
+          redact.
         </p>
       </Section>
 

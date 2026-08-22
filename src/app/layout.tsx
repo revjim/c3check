@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,6 +17,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Required before any page can name a URL relatively, which the shared-code
+  // route does for its canonical and its Open Graph tags. Without it Next drops
+  // them and a posted link unfurls with no address of its own.
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "c3check, Canadian citizenship by descent, generation by generation",
     template: "%s, c3check",
@@ -34,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

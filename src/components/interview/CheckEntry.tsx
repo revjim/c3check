@@ -12,6 +12,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { buttonClasses } from "@/components/button";
+import { CodeLookup } from "@/components/share/CodeLookup";
 import { addLine, isCompleteLine, setCurrentLine } from "@/lib/draft";
 import type { Draft, LineDraft } from "@/lib/draft";
 import { updateDraft } from "@/lib/draftStore";
@@ -46,9 +47,9 @@ export function CheckEntry() {
           answer, and each one says why it is being asked.
         </p>
         <p className="mt-4 leading-7 text-muted">
-          Nothing you enter is sent anywhere. It is saved in this browser so a
-          refresh does not lose your work, which is worth knowing if you are on a
-          shared computer.
+          Nothing you enter in the interview is sent anywhere. It is saved in
+          this browser so a refresh does not lose your work, which is worth
+          knowing if you are on a shared computer.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -73,6 +74,10 @@ export function CheckEntry() {
           </Link>
           .
         </p>
+
+        <div className="mt-10 border-t border-border pt-8">
+          <CodeLookup />
+        </div>
       </div>
     );
   }
@@ -116,6 +121,16 @@ export function CheckEntry() {
         <Link href="/check/lines" className="text-sm text-brand underline underline-offset-4">
           Manage saved lines
         </Link>
+      </div>
+
+      {/*
+        Not next to "Import a file", though it looks like a sibling of it. That
+        screen restores your own interview into a line you can edit; a code
+        carries conclusions and none of the facts behind them, so it deliberately
+        cannot. Keeping them apart avoids implying a code round-trips.
+      */}
+      <div className="mt-12 border-t border-border pt-8">
+        <CodeLookup />
       </div>
     </div>
   );

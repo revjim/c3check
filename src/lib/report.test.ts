@@ -18,9 +18,11 @@ import {
   documentChecklist,
   groupAssumptions,
   reportText,
+  sharedChainRows,
   verdictWord,
   wrap,
 } from "@/lib/report";
+import { decodeShareCode, encodeShareCode } from "@/lib/shareCode";
 
 const FIXTURES: { name: string; chain: Person[] }[] = [
   { name: "gcmsChain", chain: gcmsChain },
@@ -373,5 +375,139 @@ describe("wrap", () => {
 
   it("gives one empty line for empty text", () => {
     expect(wrap("", 10)).toEqual([""]);
+  });
+});
+
+describe("sharedChainRows", () => {
+  /** The same chain, round-tripped through a share code. */
+  function shared(chain: Person[], applicantIndex?: number) {
+    const result = classifyChain(
+      chain,
+      applicantIndex === undefined ? {} : { applicantIndex },
+    );
+    const encoded = encodeShareCode(result);
+    expect(encoded.ok, encoded.ok ? "" : encoded.reason).toBe(true);
+    if (!encoded.ok) throw new Error(encoded.reason);
+    const decoded = decodeShareCode(encoded.code);
+    expect(decoded.ok, encoded.code).toBe(true);
+    if (!decoded.ok) throw new Error(decoded.reason);
+    return { result, rows: chainRows(result), sharedRows: sharedChainRows(decoded.line) };
+  }
+
+  it("fills the same four columns for every fixture, one row per generation", () => {
+    for (const { name, chain } of FIXTURES) {
+      const { rows, sharedRows } = shared(chain);
+      expect(sharedRows.length, name).toBe(rows.length);
+      for (const [index, row] of sharedRows.entries()) {
+        expect(row.person, `${name} G${index}`).toBe(`G${index}`);
+        expect(row.citizenAsOf.length, `${name} G${index}`).toBeGreaterThan(0);
+        expect(row.why.length, `${name} G${index}`).toBeGreaterThan(0);
+        // Precedence losses and halts are not carried, so the column that
+        // would show them is empty rather than guessed at.
+        expect(row.note, `${name} G${index}`).toBeNull();
+      }
+      expect(new Set(sharedRows.map((row) => row.personId)).size, name).toBe(
+        sharedRows.length,
+      );
+    }
+  });
+
+  it("names the same paragraph as the report does, for every fixture", () => {
+    for (const { name, chain } of FIXTURES) {
+      const { rows, sharedRows } = shared(chain);
+      expect(sharedRows.map((row) => row.paragraph), name).toEqual(
+        rows.map((row) => row.paragraph),
+      );
+      expect(
+        sharedRows.map((row) => row.paragraphIsProvision),
+        name,
+      ).toEqual(rows.map((row) => row.paragraphIsProvision));
+    }
+  });
+
+  it("quotes the paragraph's own words, exactly as the report quotes them", () => {
+    const { sharedRows } = shared(gcmsChain);
+    expect(sharedRows[0].why).toBe(ruleTitleFor("k"));
+    expect(sharedRows[4].why).toBe(ruleTitleFor("g"));
+  });
+
+  it("writes the fixed effective dates word for word as the report does", () => {
+    // Eight of the twelve paragraphs take effect on a date `DEEMING` records,
+    // so those cells owe the reader nothing a code cannot give them.
+    const { rows, sharedRows } = shared(gcmsChain);
+    for (const index of [0, 1, 2, 3]) {
+      expect(sharedRows[index].citizenAsOf, `G${index}`).toBe(
+        rows[index].citizenAsOf,
+      );
+    }
+    expect(sharedRows[0].citizenAsOf).toBe("1 January 1947, via 3(7)(j)");
+  });
+
+  it("says the effective date is not carried rather than guessing at one", () => {
+    // G4 is a (g), which takes effect at birth, and the code holds no birth
+    // date but the earliest generation's year.
+    const { rows, sharedRows } = shared(gcmsChain);
+    expect(rows[4].citizenAsOf).toBe("8 August 1970, via 3(7)(e)");
+    expect(sharedRows[4].citizenAsOf).toBe(
+      "At birth, on a date the code does not carry, via 3(7)(e)",
+    );
+    // The provision is cited, so there are digits; a year would be a guess.
+    expect(/\d{4}/.test(sharedRows[4].citizenAsOf), "no invented year").toBe(
+      false,
+    );
+
+    // A (d), whose date is when they became a citizen under the former Act:
+    // sometimes their birth, sometimes 1 January 1947, and never in the code.
+    const modern = shared(modernAnchorChain);
+    expect(modern.rows[0].citizenAsOf).toBe("4 May 1960, at birth");
+    expect(modern.sharedRows[0].citizenAsOf).toContain("does not carry");
+  });
+
+  it("uses the earliest generation's year where the code does carry it", () => {
+    // G0 of a post-union Newfoundland line is a (d), so still not carried; a
+    // line anchored on a paragraph that runs from birth is. Either way the year
+    // is the only date on the page.
+    const { sharedRows } = shared(postCifChain({ presenceDaysInCanada: 1095 }));
+    expect(sharedRows[1].citizenAsOf).toBe(
+      "At birth, on a date the code does not carry, via 3(7)(h)",
+    );
+  });
+
+  it("marks the same generation as the applicant as the report does", () => {
+    for (const { name, chain } of FIXTURES) {
+      const { rows, sharedRows } = shared(chain);
+      expect(sharedRows.map((row) => row.isApplicant), name).toEqual(
+        rows.map((row) => row.isApplicant),
+      );
+    }
+    // The case the applicant field in the code exists for.
+    const withChild = shared(postCifChain({ presenceDaysInCanada: 1095 }), 1);
+    expect(withChild.sharedRows.map((row) => row.isApplicant)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+  });
+
+  it("invents no name, and no label a code could not have carried", () => {
+    // The whole reason this builder exists rather than a synthesised
+    // `ChainResult`: `Status.birthDate` is not optional, so that route ends
+    // with a made-up date on somebody else's screen.
+    const { sharedRows } = shared(gcmsChain);
+    const serialised = JSON.stringify(sharedRows);
+    for (const marker of ["1870-03-02", "1898", "1921", "1944", "1970"]) {
+      expect(serialised.includes(marker), marker).toBe(false);
+    }
+  });
+
+  it("stays on a US keyboard for every fixture", () => {
+    for (const { name, chain } of FIXTURES) {
+      const text = JSON.stringify(shared(chain).sharedRows);
+      const offenders = [...new Set([...text])].filter((char) => {
+        const code = char.codePointAt(0) ?? 0;
+        return code !== 10 && (code < 32 || code > 126);
+      });
+      expect(offenders, name).toEqual([]);
+    }
   });
 });

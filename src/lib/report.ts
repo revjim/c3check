@@ -11,13 +11,15 @@
  * serialises to the same string and the tests never have to pin a clock.
  */
 
-import { provisionOf, ruleTitleFor } from "@/lib/c3";
+import { DEEMING, provisionOf, ruleTitleFor } from "@/lib/c3";
 import type {
   Assumption,
   ChainResult,
   MissingFact,
   Status,
 } from "@/lib/c3";
+import { outcomeOf } from "@/lib/shareCode";
+import type { SharedLine, SharedOutcome } from "@/lib/shareCode";
 import { ACT_AS_OF, sourceById } from "@/lib/sources";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { formatDate, humaniseDates, plural } from "@/lib/format";
@@ -128,6 +130,137 @@ export function chainRows(result: ChainResult): ChainRow[] {
     why: whyOf(status),
     note: noteOf(status),
   }));
+}
+
+/**
+ * The same four columns, rebuilt from a share code instead of from a result.
+ *
+ * Deliberately beside `chainRows` rather than in `shareCode.ts` or in a
+ * component, and the adjacency is the point: it produces the **same `ChainRow`
+ * type**, so one table renders a result worked out in this browser and a result
+ * that arrived as twelve characters in a link, and neither can drift from the
+ * other without the change being visible in this file. It also keeps
+ * `PARAGRAPH_NONE`, `citizenAsOf` and `whyOf` module-private, where a second
+ * copy of this in another file would have forced them out into the open.
+ *
+ * What a code cannot supply, this says it cannot supply. There are no labels,
+ * so the person column is `G0`, `G1`; there are no facts, so the note column is
+ * always null, and a precedence loss or a halt simply is not in the code; and
+ * for the paragraphs whose effective date runs from a birth, only the earliest
+ * generation's year is carried, so every other row says so rather than leaving
+ * the cell blank or inventing a date.
+ */
+export function sharedChainRows(line: SharedLine): ChainRow[] {
+  return line.tokens.map((token, index) => ({
+    personId: `g${index}`,
+    person: `G${index}`,
+    isApplicant: index === line.applicantIndex,
+    paragraph:
+      token.kind === "paragraph"
+        ? provisionOf(token.paragraph)
+        : PARAGRAPH_NONE[outcomeOf(token)],
+    paragraphIsProvision: token.kind === "paragraph",
+    citizenAsOf: sharedCitizenAsOf(token, index === 0 ? line.g0Year : null),
+    why: sharedWhy(token),
+    note: null,
+  }));
+}
+
+/**
+ * "Five generations, from a birth in 1870". The heading of a shared page, and
+ * the text of the link preview when one is posted in a thread.
+ *
+ * Says only what the code says. No name, and no verdict word in the title: a
+ * preview that reads "a citizen" is quoted onward without the page's own
+ * hedging attached, and the hedging is most of what the page is for.
+ */
+export function sharedTitle(line: SharedLine): string {
+  return `${plural(line.tokens.length, "generation", "generations")}, from a birth in ${line.g0Year}`;
+}
+
+/** The one sentence about the applicant, for the lead and the description. */
+export function sharedSummary(line: SharedLine): string {
+  const token = line.tokens[line.applicantIndex];
+  const who = `G${line.applicantIndex}`;
+  if (token === undefined) return "A shared c3check result.";
+  switch (token.kind) {
+    case "paragraph":
+      return `The generation this is about, ${who}, was classified under paragraph ${provisionOf(token.paragraph)} of the Citizenship Act.`;
+    case "former-act":
+      return `The generation this is about, ${who}, was already a citizen under the Canadian Citizenship Act then in force.`;
+    case "fails":
+      return `No paragraph of section 3(1) described the generation this is about, ${who}, on the facts that were entered.`;
+    case "undetermined":
+      return `The generation this is about, ${who}, could not be answered without more facts.`;
+    case "stopped":
+      return `c3check stopped short of classifying the generation this is about, ${who}.`;
+  }
+}
+
+/**
+ * When citizenship took effect, as far as a code can honestly say.
+ *
+ * Three cases, and the middle one is where the honesty lives. Eight of the
+ * twelve paragraphs take effect on a fixed date that `DEEMING` records, so
+ * those rows are word for word what the real report writes. The paragraphs that
+ * take effect at birth are reconstructible only for G0, whose year is the one
+ * date in the code. Paragraph (d) and someone who was already a citizen under
+ * the former Act take effect from when they became one, which no code carries
+ * at all, and saying "at birth" there would be a guess and often a wrong one.
+ */
+function sharedCitizenAsOf(token: SharedOutcome, g0Year: number | null): string {
+  if (token.kind === "former-act") {
+    return "When they became a citizen under the Act then in force, on a date the code does not carry";
+  }
+  if (token.kind === "fails") return "No paragraph applies";
+  if (token.kind === "undetermined") return "Not answerable yet";
+  if (token.kind === "stopped") return "This tool stops here";
+
+  const entry = DEEMING[token.paragraph];
+  const via = entry.provision === null ? "" : `, via ${entry.provision}`;
+  switch (entry.effective.kind) {
+    case "fixed":
+      return `${formatDate(entry.effective.date)}${via}`;
+    case "birth":
+      return g0Year === null
+        ? `At birth, on a date the code does not carry${via}`
+        : `At birth in ${g0Year}${via}`;
+    case "ceased-to-be-a-citizen":
+      // Paragraph (d) in practice: the engine overrides the deeming rule with
+      // the date the person became a citizen under the former Act, which is
+      // sometimes their birth and sometimes 1 January 1947, and the code holds
+      // neither.
+      return "When they became a citizen under the Act then in force, on a date the code does not carry";
+  }
+}
+
+/**
+ * The reason, and the single most valuable thing a code can rebuild: the
+ * paragraph's own quotable words, with no facts required.
+ *
+ * Read live from the rule table rather than frozen into the code, which is a
+ * trade the shared page states out loud. The letters mean what they meant when
+ * the code was made; the wording is how that paragraph reads today. The
+ * fallback matters for the same reason: a paragraph this version no longer
+ * classifies under has no title, and an old code naming it must still say
+ * something true.
+ */
+function sharedWhy(token: SharedOutcome): string {
+  switch (token.kind) {
+    case "paragraph":
+      return (
+        ruleTitleFor(token.paragraph) ??
+        `paragraph ${provisionOf(token.paragraph)}, which this version of c3check no longer classifies under`
+      );
+    case "former-act":
+      return "already a citizen under the Canadian Citizenship Act then in force, so no paragraph of section 3(1) as it now reads needs to describe them";
+    case "undetermined":
+      return "a fact this generation turns on had not been established when the code was made";
+    case "stopped":
+      return "this tool stops short of classifying them";
+    case "fails":
+      return "no paragraph of section 3(1) describes them on the facts given";
+  }
 }
 
 /**

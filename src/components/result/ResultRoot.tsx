@@ -21,6 +21,7 @@ import { ChainTable } from "./ChainTable";
 import { Headline } from "./Headline";
 import { PersonCard } from "./PersonCard";
 import { ReportActions } from "./ReportActions";
+import { ShareCode } from "./ShareCode";
 import {
   Assumptions,
   Checklist,
@@ -44,7 +45,7 @@ import type { LineDraft } from "@/lib/draft";
 import { updateLine } from "@/lib/draftStore";
 import { formatDate, humaniseDates } from "@/lib/format";
 import { reportMarkdown } from "@/lib/markdown";
-import { groupAssumptions, reportText } from "@/lib/report";
+import { chainRows, groupAssumptions, reportText } from "@/lib/report";
 import { ACT_AS_OF } from "@/lib/sources";
 import { SITE_URL } from "@/lib/site";
 import { useDraft } from "@/lib/useDraft";
@@ -161,7 +162,14 @@ function Report({ line }: { line: LineDraft }) {
         <Headline result={result} stopped={stop !== null} />
       </div>
 
-      <ChainTable result={result} />
+      <ChainTable
+        rows={chainRows(result)}
+        heading="The full chain as an officer will write it up"
+        intro="Every generation you entered, earliest first, with the paragraph that applies to each and when their citizenship took effect. G0 is the earliest generation in the line."
+        applicantLabel="you"
+      />
+
+      <ShareCode result={result} />
 
       <Advisories
         result={result}

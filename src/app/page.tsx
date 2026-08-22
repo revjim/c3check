@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { buttonClasses } from "@/components/button";
+import { CodeLookup } from "@/components/share/CodeLookup";
 import { ACT_AS_OF } from "@/lib/sources";
 
 const STEPS = [
@@ -86,6 +87,15 @@ export default function Home() {
           c3check flags the row rather than guessing. Rules are encoded against
           the <em>Citizenship Act</em> as amended {ACT_AS_OF}.
         </p>
+      </div>
+
+      {/*
+        The second path onto the site, and it belongs here rather than only
+        under /check: everything under /check sits behind the consent gate, and
+        somebody who was handed a code is entering nothing to consent about.
+      */}
+      <div className="mt-10 rounded-lg border border-border p-5">
+        <CodeLookup />
       </div>
 
       <p className="mt-10 text-sm text-subtle">
