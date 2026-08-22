@@ -320,7 +320,7 @@ function RenameForm({
           value={name}
           maxLength={60}
           onChange={(event) => setName(event.target.value)}
-          className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
+          className="mt-1 h-10 w-full rounded-lg border border-border-control bg-background px-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
         />
       </div>
       <button type="submit" className={buttonClasses("secondary")}>

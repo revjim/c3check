@@ -82,7 +82,7 @@ export function Radio({
   hint?: ReactNode;
 }) {
   return (
-    <label className="flex cursor-pointer gap-3 rounded-lg border border-border p-4 transition-colors has-checked:border-brand has-checked:bg-brand/5 hover:bg-surface">
+    <label className="flex cursor-pointer gap-3 rounded-lg border border-border-control p-4 transition-colors has-checked:border-brand has-checked:bg-brand/5 hover:bg-surface">
       <input
         type="radio"
         name={name}
@@ -137,7 +137,7 @@ export function TextField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-describedby={hint === undefined ? undefined : `${id}-hint`}
-        className="mt-2 h-11 w-full rounded-lg border border-border bg-background px-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
+        className="mt-2 h-11 w-full rounded-lg border border-border-control bg-background px-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
         {...rest}
       />
     </div>

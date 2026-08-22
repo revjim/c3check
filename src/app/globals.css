@@ -5,7 +5,15 @@
   --foreground: #18181b;
   --muted: #52525b;
   --subtle: #71717a;
-  --border: #e4e4e7;
+  /* Two weights, because one cannot serve both jobs. `--border` rules off a
+     section or draws a card edge, and wants to be quiet; `--border-control` is
+     the visible edge of something you can type in or click, which WCAG 1.4.11
+     puts at 3:1 against its background. At 1.3:1 the old single token failed
+     that everywhere, and the fields really were hard to find. Ratios in the
+     comments are against `--background`; each also clears its job's threshold
+     against `--surface`, which is what cards sit on. */
+  --border: #b8b8bf; /* 1.97:1 */
+  --border-control: #8a8a93; /* 3.42:1 */
   --surface: #fafafa;
   /* The red of the logo artwork, sampled from it; see src/components/Logo.tsx
      for what that colour costs and why it was chosen anyway. 7.9:1 on white,
@@ -19,7 +27,8 @@
     --foreground: #fafafa;
     --muted: #a1a1aa;
     --subtle: #71717a;
-    --border: #27272a;
+    --border: #3f3f46; /* 1.91:1 */
+    --border-control: #63636d; /* 3.35:1 */
     --surface: #131316;
     /* Lifted off the artwork red, which is 2.5:1 on this background and
        unreadable as link text. */
@@ -33,6 +42,7 @@
   --color-muted: var(--muted);
   --color-subtle: var(--subtle);
   --color-border: var(--border);
+  --color-border-control: var(--border-control);
   --color-surface: var(--surface);
   --color-brand: var(--brand);
   --font-sans: var(--font-geist-sans);
@@ -64,6 +74,7 @@ body {
     --muted: #333333;
     --subtle: #555555;
     --border: #999999;
+    --border-control: #666666;
     --surface: #ffffff;
     /* Ink, not brand. An emphatic card in red costs a colour cartridge and
        reads worse than a rule on a laser printer. */

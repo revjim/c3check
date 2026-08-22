@@ -19,7 +19,7 @@ const FOCUS =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: `h-11 rounded-full bg-brand px-6 font-medium text-white transition-opacity hover:opacity-90 ${FOCUS}`,
-  secondary: `h-10 rounded-full border border-border px-5 text-sm font-medium transition-colors hover:bg-surface ${FOCUS}`,
+  secondary: `h-10 rounded-full border border-border-control px-5 text-sm font-medium transition-colors hover:bg-surface ${FOCUS}`,
   quiet: `h-9 rounded-full px-3 text-sm text-muted transition-colors hover:bg-surface hover:text-foreground ${FOCUS}`,
 };
 

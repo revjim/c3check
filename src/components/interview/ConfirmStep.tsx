@@ -115,7 +115,7 @@ export function ConfirmStep({
               {/* Grid rather than nested spans so the accessible text sits as
                   a direct child of the label; jsx-a11y stops seeing it below
                   two levels, and so, in practice, do some screen readers. */}
-              <label className="grid cursor-pointer grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-border p-4 leading-6 transition-colors has-checked:border-brand has-checked:bg-brand/5 hover:bg-surface">
+              <label className="grid cursor-pointer grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-border-control p-4 leading-6 transition-colors has-checked:border-brand has-checked:bg-brand/5 hover:bg-surface">
                 <input
                   type="checkbox"
                   name={`${id}-${factId}`}

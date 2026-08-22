@@ -74,7 +74,7 @@ export function PresenceStep({
             onChange={(event) =>
               setDays(event.target.value.replace(/[^0-9]/g, "").slice(0, 5))
             }
-            className="mt-2 h-11 w-32 rounded-lg border border-border bg-background px-3 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
+            className="mt-2 h-11 w-32 rounded-lg border border-border-control bg-background px-3 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
           />
           {submitted && value === null ? (
             <FieldError>

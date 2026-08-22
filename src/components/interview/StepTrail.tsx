@@ -62,7 +62,7 @@ export function StepTrail({
                     key={crumb.index}
                     type="button"
                     onClick={() => onGo(crumb.index)}
-                    className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                    className="rounded-full border border-border-control px-2.5 py-0.5 text-xs text-muted transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                   >
                     {crumb.label}
                   </button>

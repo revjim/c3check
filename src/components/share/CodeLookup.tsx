@@ -65,7 +65,7 @@ export function CodeLookup({ initial = "" }: { initial?: string }) {
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          className="h-10 min-w-0 flex-1 rounded-full border border-border bg-transparent px-4 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className="h-10 min-w-0 flex-1 rounded-full border border-border-control bg-transparent px-4 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         />
         <button type="submit" className={buttonClasses("secondary")}>
           Open

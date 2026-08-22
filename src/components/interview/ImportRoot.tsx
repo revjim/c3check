@@ -231,7 +231,7 @@ function Picker({
           const file = event.target.files?.[0];
           if (file !== undefined) onFile(file);
         }}
-        className="mt-2 block w-full cursor-pointer rounded-lg border border-border bg-background p-3 text-sm file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-surface file:px-4 file:py-2 file:text-sm file:font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
+        className="mt-2 block w-full cursor-pointer rounded-lg border border-border-control bg-background p-3 text-sm file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-surface file:px-4 file:py-2 file:text-sm file:font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
       />
 
       <p aria-live="polite" className="mt-4 text-sm leading-6">
@@ -364,7 +364,7 @@ function Loaded({
           autoComplete="off"
           value={query}
           onChange={(event) => onQuery(event.target.value)}
-          className="mt-2 h-11 w-full rounded-lg border border-border bg-background px-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
+          className="mt-2 h-11 w-full rounded-lg border border-border-control bg-background px-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
         />
       </div>
 

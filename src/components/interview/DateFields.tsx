@@ -153,7 +153,7 @@ function Box({
           // an error: a stray character from a paste is not worth a sentence.
           onChange(event.target.value.replace(/[^0-9]/g, "").slice(0, max))
         }
-        className={`mt-1 h-11 ${width} rounded-lg border border-border bg-background px-3 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand`}
+        className={`mt-1 h-11 ${width} rounded-lg border border-border-control bg-background px-3 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand`}
       />
     </span>
   );
