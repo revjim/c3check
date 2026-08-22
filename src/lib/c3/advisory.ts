@@ -25,18 +25,37 @@ import type {
 const BY_DESCENT: Paragraph[] = ["b", "g", "h", "o", "p", "q", "r"];
 
 /**
- * The second excluded cohort, ATIP p. 155.
+ * The second excluded cohort, ATIP p. 155, **and the guidance that resolves it**,
+ * ATIP pp. 133 to 134.
  *
- * "Although Bill C-3 added a citizenship despite the death of parent provision,
- * the way it is written may only apply when the deceased parent would have
- * become a citizen specifically as a result of the coming into force of Bill
- * C-3. Therefore, if the death occurred before April 17, 2009 or June 11, 2015
- * respectively the descendant may not have a claim by descent."
+ * The training deck raised it: "Although Bill C-3 added a citizenship despite
+ * the death of parent provision, the way it is written may only apply when the
+ * deceased parent would have become a citizen specifically as a result of the
+ * coming into force of Bill C-3. Therefore, if the death occurred before April
+ * 17, 2009 or June 11, 2015 respectively the descendant may not have a claim by
+ * descent." Those cases were "to be set aside until further operational
+ * instructions are given", and the deck promised the instructions "in the near
+ * future".
  *
- * Subsection 3(1.5) reaches a parent, or a parent and a grandparent, who
- * "would have been a citizen **as a result of the coming into force of that
- * Act**". An ancestor whose status was corrected by the 2009 or 2015 amendments
- * instead, and who died before those amendments, is not obviously inside it.
+ * They are in the same release. The section headed "Guidance on applying
+ * subsection 3(1.5)" directs that "the Act should be interpreted so that all
+ * descendants of Lost Canadians subjected to the first-generation limit become
+ * citizens", that decision-makers "should assess whether the applicant's parent,
+ * grandparent, or ancestor **would have become a Canadian citizen under the
+ * 2009, 2015 or 2025 amendments to the Act, were it not for their death**", and
+ * that the guidance "is intended to ensure that applicants are not refused a
+ * citizenship certificate solely on the basis that their parent or other
+ * ancestor through whom they derive citizenship died prior to being able to
+ * benefit from legislative amendments that would have defined them as a
+ * Canadian citizen".
+ *
+ * That page postdates the set-aside: it describes Bill C-3 coming into force on
+ * 15 December 2025 in the past tense, and the program bulletin that paused these
+ * files is timestamped 11 December 2025. So this is no longer a cohort on hold.
+ * It stays a flag rather than disappearing, because the gap it describes is in
+ * the *statute*: subsection 3(1.5) still reaches only an ancestor who would have
+ * become a citizen as a result of C-3 itself, and the fix is guidance, which an
+ * officer may apply and a court is not bound by.
  */
 export function deathCohortFlag(status: Status): UncertaintyFlag | null {
   if (status.deathDate === null) return null;
@@ -53,7 +72,7 @@ export function deathCohortFlag(status: Status): UncertaintyFlag | null {
     id: "cohort-2-death",
     personId: status.personId,
     title: `Died before ${amendment.bill} corrected their status`,
-    detail: `${status.label} is a citizen under paragraph (${status.paragraph}) as a result of ${amendment.bill}, but died on ${status.deathDate}, before it came into force. IRCC's C-3 training material identifies this as a cohort that may have been unintentionally excluded, because subsection 3(1.5) is written to reach only ancestors who would have become citizens as a result of Bill C-3 itself. Those cases "are to be set aside until further operational instructions are given".`,
+    detail: `${status.label} is a citizen under paragraph (${status.paragraph}) as a result of ${amendment.bill}, but died on ${status.deathDate}, before it came into force. Subsection 3(1.5) is written to reach only an ancestor who would have become a citizen as a result of Bill C-3 itself, so it does not plainly cover them, and IRCC's C-3 training material flagged this as a cohort that may have been unintentionally excluded and set those cases aside. Later guidance in the same release resolves it: officers are directed to assess whether the ancestor "would have become a Canadian citizen under the 2009, 2015 or 2025 amendments to the Act, were it not for their death", so that applicants "are not refused a citizenship certificate solely on the basis that" an ancestor died before an amendment reached them. This tool follows that guidance. It is guidance and not statute, so the gap in 3(1.5) itself is still there.`,
     sourceId: "atip-1a-2025-14201",
   };
 }
@@ -103,6 +122,19 @@ export function reachFlags(statuses: Status[]): UncertaintyFlag[] {
  * Five conditions, all of which must hold. The fifth is the one a family can do
  * something about, so it is surfaced as an action rather than buried in the
  * detail.
+ *
+ * The bulletin says "until further notice", and there is reason to think the
+ * notice has come. Its fifth condition, no certificate ever issued to the
+ * remedied family member, is in practice a proxy for that person being dead:
+ * ATIP p. 133 records that between 2009 and 2015 "a deceased person would not be
+ * issued proof of citizenship but their living child or grandchild would be
+ * recognized as a citizen". The guidance at pp. 133 to 134 addresses exactly
+ * that, postdates the bulletin, and tells officers not to refuse on it. Reports
+ * of approvals in this cohort point the same way.
+ *
+ * The advisory stays, because none of that is a published lifting of the pause
+ * and the bulletin is the only instruction in the release that speaks to it
+ * directly. What it no longer does is describe the hold as unexplained.
  */
 export function processingPause(
   statuses: Status[],
@@ -145,7 +177,7 @@ export function processingPause(
     id: "processing-pause",
     title: "IRCC is not finalising applications like this one",
     detail: `A program bulletin dated 11 December 2025 tells officers not to finalise a proof of citizenship application where all of five things are true: the applicant claims citizenship by descent; is born abroad beyond the first generation; is affected by the 2009 first-generation limit; the claim rests on a family member who was or would have been remedied by Bill C-24 or C-37; and there is no record that a citizenship certificate was ever issued to that family member since. This chain matches all five, the family member in question is ${names}. Matching files are given ORG ID ${PROCESSING_PAUSE_ORG_ID}, a case note reading "Application on hold as per instructions from Program Guidance", and a Notice of Delay.`,
-    action: `The last of the five conditions is the one you can change. If ${names} is living and applies for a citizenship certificate of their own, or if one was already issued and you can produce it, the conjunction breaks and the pause no longer describes the file.`,
+    action: `The last of the five conditions is the one you can change. If ${names} is living and applies for a citizenship certificate of their own, or if one was already issued and you can produce it, the conjunction breaks and the pause no longer describes the file. The bulletin may in any case have been overtaken: it says "until further notice", and the guidance at pages 133 to 134 of the same release, which postdates it, tells officers not to refuse an applicant because the ancestor they derive citizenship from died before an amendment reached them. Applicants have reported approvals in this cohort since.`,
     orgId: PROCESSING_PAUSE_ORG_ID,
     sourceId: "atip-1a-2025-14201",
     personIds: withoutCertificate.map((s) => s.personId),
