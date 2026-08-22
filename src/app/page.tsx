@@ -39,23 +39,40 @@ export default function Home() {
         every step.
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center gap-4">
-        <Link
-          href="/check"
-          className={buttonClasses("primary")}
-        >
-          Check a family line
-        </Link>
+      {/*
+        Two ways in, given equal room, because they are equally the point.
+        Somebody who was handed a code is not here to check anything: they have
+        a link and want to read it, and a box for that under "How it works"
+        made the site look as though it had one door.
+
+        It belongs on this page rather than only under /check for a second
+        reason: everything under /check sits behind the consent gate, and
+        somebody opening a code is entering nothing to consent about.
+      */}
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-lg border border-border p-5">
+          <h2 className="font-medium">Check your own line</h2>
+          <p className="mt-1 text-sm leading-6 text-subtle">
+            Start with yourself and work back a generation at a time. Free, no
+            account, and your names and dates never leave this browser.
+          </p>
+          <Link href="/check" className={buttonClasses("primary", "mt-3")}>
+            Check a family line
+          </Link>
+        </div>
+
+        <div className="rounded-lg border border-border p-5">
+          <CodeLookup />
+        </div>
+      </div>
+
+      <p className="mt-4 text-sm">
         <Link
           href="/sources"
-          className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline"
+          className="text-muted underline-offset-4 hover:text-foreground hover:underline"
         >
           See the sources first
         </Link>
-      </div>
-
-      <p className="mt-4 text-sm text-subtle">
-        Free. No account. Your family details never leave your browser.
       </p>
 
       <h2 className="mt-16 text-sm font-semibold uppercase tracking-widest text-subtle">
@@ -89,16 +106,7 @@ export default function Home() {
         </p>
       </div>
 
-      {/*
-        The second path onto the site, and it belongs here rather than only
-        under /check: everything under /check sits behind the consent gate, and
-        somebody who was handed a code is entering nothing to consent about.
-      */}
-      <div className="mt-10 rounded-lg border border-border p-5">
-        <CodeLookup />
-      </div>
-
-      <p className="mt-10 text-sm text-subtle">
+      <p className="mt-16 text-sm text-subtle">
         No ads, no account, nothing for sale.
       </p>
     </div>
