@@ -8,6 +8,22 @@ export const REPO_URL = "https://github.com/revjim/c3check";
 export const ISSUES_URL = `${REPO_URL}/issues`;
 
 /**
+ * The two licences, which really are two: Apache-2.0 for the code, CC BY 4.0
+ * for the prose.
+ *
+ * Both are named in the footer because only one of them is discoverable
+ * otherwise. Someone taking the *code* arrives through GitHub and passes
+ * LICENSE, NOTICE and the README table on the way in. The CC BY material is the
+ * interview questions, the rule-trace explanations and the /sources, /terms and
+ * /privacy copy, and that is read here, on the site, by people with no reason
+ * to open a repository at all. A reader quoting a rule-trace note into the
+ * community spreadsheet owes attribution under a licence they currently have no
+ * way of finding, which is a poor way to ask for it.
+ */
+export const LICENSE_CODE_URL = `${REPO_URL}/blob/main/LICENSE`;
+export const LICENSE_DOCS_URL = `${REPO_URL}/blob/main/LICENSE-docs`;
+
+/**
  * The author, as the community this is for knows them: the footer credit signs
  * the tool with a Reddit handle rather than a name, because r/LostCanadians is
  * where the questions this answers are actually being asked.

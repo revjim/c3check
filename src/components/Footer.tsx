@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { AUTHOR_REDDIT_URL, REPO_URL, SITE_UPDATED } from "@/lib/site";
+import {
+  AUTHOR_REDDIT_URL,
+  LICENSE_CODE_URL,
+  LICENSE_DOCS_URL,
+  REPO_URL,
+  SITE_UPDATED,
+} from "@/lib/site";
 
 const LINKS = [
   { href: "/sources", label: "Sources" },
@@ -30,7 +36,26 @@ export function Footer() {
           as a service to the lost Canadian community.
         </p>
 
-        <p className="mt-2 text-sm text-subtle">Last updated {SITE_UPDATED}</p>
+        <p className="mt-2 text-sm text-subtle">
+          Last updated {SITE_UPDATED} &middot; Code{" "}
+          <a
+            href={LICENSE_CODE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            Apache-2.0
+          </a>
+          , words{" "}
+          <a
+            href={LICENSE_DOCS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            CC BY 4.0
+          </a>
+        </p>
 
         <nav className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           {LINKS.map(({ href, label }) => (
