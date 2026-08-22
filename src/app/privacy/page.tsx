@@ -110,11 +110,11 @@ export default function PrivacyPage() {
 
       <Section title="Share codes">
         <p>
-          At the foot of a result there is a button that turns it into a short
-          code, like{" "}
-          <code className="font-mono text-sm">koqqg1870syv1</code>, and the code
-          into a link. Nothing is made until you press it, and pressing it is the
-          only way one comes into existence.
+          A finished result shows a short code, like{" "}
+          <code className="font-mono text-sm">koqqg1870syv1</code>, and the link
+          that opens it. Both are worked out in your browser from the result in
+          front of you. Nothing is uploaded when one appears, and nobody else
+          can reach it unless you share the link yourself.
         </p>
         <p>A code carries exactly three things:</p>
         <ul className="ml-5 list-disc space-y-1">
@@ -148,8 +148,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           A code is not stored anywhere, including on your own device. It is
-          worked out from the result each time you ask for one, which is why the
-          two keys listed above are still the complete list.
+          worked out afresh each time a result is shown, which is why the two
+          keys listed above are still the complete list.
         </p>
         <p>
           Anyone who has the link can open it, and there is no way to withdraw

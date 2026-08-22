@@ -24,6 +24,7 @@ import Link from "next/link";
 import { provisionOf } from "@/lib/c3";
 import type { ChainResult } from "@/lib/c3";
 import { buttonClasses } from "@/components/button";
+import { ShareCode } from "@/components/result/ShareCode";
 import { formatDate, humaniseDates } from "@/lib/format";
 import { confidenceWord, descendantNote, verdictWord } from "@/lib/report";
 
@@ -108,6 +109,14 @@ export function Headline({
           lists each one and the records that would settle it.
         </p>
       ) : null}
+
+      {/*
+        In the answer card rather than in a section of its own, because the
+        address of a result belongs with the result. It renders nothing when
+        the line will not encode, which is how the `incomplete` verdict above
+        avoids offering a link to a half-answered line.
+      */}
+      <ShareCode result={result} />
     </section>
   );
 }

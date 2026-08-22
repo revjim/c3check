@@ -21,7 +21,6 @@ import { ChainTable } from "./ChainTable";
 import { Headline } from "./Headline";
 import { PersonCard } from "./PersonCard";
 import { ReportActions } from "./ReportActions";
-import { ShareCode } from "./ShareCode";
 import {
   Assumptions,
   Checklist,
@@ -168,8 +167,6 @@ function Report({ line }: { line: LineDraft }) {
         intro="Every generation you entered, earliest first, with the paragraph that applies to each and when their citizenship took effect. G0 is the earliest generation in the line."
         applicantLabel="you"
       />
-
-      <ShareCode result={result} />
 
       <Advisories
         result={result}

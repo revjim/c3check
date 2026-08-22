@@ -102,7 +102,7 @@ export default function TermsPage() {
             privacy policy
           </Link>
           , so you remain responsible for it. The one thing that can leave is a
-          share code, and only if you ask for one.
+          share code, and only if you share the link yourself.
         </p>
       </Section>
 

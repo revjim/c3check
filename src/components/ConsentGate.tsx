@@ -21,7 +21,7 @@ const POINTS = [
   },
   {
     heading: "Your family details stay in your browser",
-    body: "Nothing you enter is sent to a server. Progress is saved on this device so a refresh does not lose your work, which is worth knowing if you are on a shared computer. Making a share code at the end is a separate step, and one carries no names, places or dates beyond a single year.",
+    body: "Nothing you enter is sent to a server. Progress is saved on this device so a refresh does not lose your work, which is worth knowing if you are on a shared computer. A finished result comes with a short link you can share if you want to, and it carries no names, places or dates beyond a single year.",
   },
 ];
 
