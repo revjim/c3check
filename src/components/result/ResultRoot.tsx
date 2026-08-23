@@ -155,6 +155,8 @@ function Report({ line }: { line: LineDraft }) {
         fileName={fileNameFor(line.name)}
       />
 
+      <BetaNotice />
+
       {stop === null ? null : <StopBlock line={line} result={result} />}
 
       <div className="mt-8">
@@ -269,6 +271,26 @@ function fileNameFor(lineName: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 40);
   return `c3check-${slug === "" ? "line" : slug}.md`;
+}
+
+/**
+ * Above the answer rather than under it, and above the stop block too, because
+ * a halted chain is still a result somebody might act on.
+ *
+ * Carries the emphatic card treatment, the same one the answer uses when it
+ * says yes. Two tinted cards in a row is the point: the qualifying answer is
+ * the one most likely to be relied on, and this is what qualifies it.
+ */
+function BetaNotice() {
+  return (
+    <div className="mt-8 break-inside-avoid rounded-lg border border-brand/30 bg-brand/5 p-4">
+      <p className="text-sm leading-6">
+        <strong className="font-semibold">BETA</strong> - this tool is
+        experimental and may report inaccurate results. Do not rely on the
+        results below without verifying it yourself.
+      </p>
+    </div>
+  );
 }
 
 /**
