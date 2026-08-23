@@ -178,37 +178,6 @@ const JUDGMENT_CALL = (label: string, term: string): FlagSeed => ({
   sourceId: "ircc-pdi",
 });
 
-/**
- * Paragraph (q) contains no first-generation wording. IRCC asserts one twice,
- * in the PDI heading ("Born before January 1, 1947, in the first generation
- * outside Canada...") and again in the C-3 training deck at ATIP p. 155 ("When
- * paragraphs 3(1)(q) and (r) were written you could only be a (q) or an (r) if
- * you were born in the first generation outside of Canada"). The statute says
- * no such thing; its only limiter is the parent test.
- */
-const FIRST_GEN_READING = (paragraph: "q" | "r"): FlagSeed => ({
-  id: "first-gen-reading",
-  title: `IRCC reads a first-generation limit into 3(1)(${paragraph})`,
-  detail: `The text of paragraph 3(1)(${paragraph}) contains no first-generation wording, its only limiter is the parent test. IRCC's published guidance and its internal training material both describe the paragraph as applying in the first generation outside Canada. This tool follows the statute; be ready for an officer who follows the guidance.`,
-  sourceId: "ircc-pdi",
-});
-
-/**
- * The first excluded cohort, ATIP p. 155: "people born before January 1, 1947
- * whose parent is a (q) and those born before April 1, 1949 whose parent is an
- * (r)... Until further operational instructions are given, these cases are to be
- * set aside." The internal guidance that would resolve it, ATIP p. 134,
- * "Recognition of a person as a Canadian citizen under paragraph 3(1)(q) where
- * their Canadian parent is also a citizen under paragraph 3(1)(q) (Internal
- * only)", is withheld under section 23. The answer is genuinely unknown.
- */
-const CONSECUTIVE = (paragraph: "q" | "r"): FlagSeed => ({
-  id: "consecutive-q",
-  title: `A (${paragraph}) whose parent is also a (${paragraph}); IRCC has paused these`,
-  detail: `IRCC's C-3 training material identifies this as a cohort that "may not automatically become citizens by operation of law" and directs that the cases "are to be set aside" until further operational instructions. The guidance that would resolve it is withheld under section 23 of the Access to Information Act. The classification below follows the statute; IRCC has not said it will.`,
-  sourceId: "atip-1a-2025-14201",
-});
-
 // ---------------------------------------------------------------------------
 // The rules
 // ---------------------------------------------------------------------------
@@ -680,14 +649,13 @@ function derivedPreUnionRule(
     );
   }
 
-  // The first-generation reading only bites beyond the first generation abroad.
-  // For a first-generation (q) the statute and IRCC's gloss agree, so saying
-  // they disagree would be noise.
+  // Nothing is flagged here any more. A (q) beyond the first generation, and a
+  // (q) whose parent is also a (q), were both open questions until IRCC's
+  // guidance at ATIP pp. 134 to 136 answered them: a parent deemed a citizen as
+  // of 1 January 1947 under subsection 3(7) satisfies the parent test. That is
+  // reported at chain level by `derivedParagraphAdvisory`, as guidance rather
+  // than as doubt.
   const flags: FlagSeed[] = [];
-  if (ctx.generationAbroad >= 2) flags.push(FIRST_GEN_READING(nfld ? "r" : "q"));
-  if (parent?.paragraph === paragraph) {
-    flags.push(CONSECUTIVE(nfld ? "r" : "q"));
-  }
 
   const bridge =
     predeceased || parentPredeceasedEffect(parent)

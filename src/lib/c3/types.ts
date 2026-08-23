@@ -148,8 +148,6 @@ export type PersonFacts = {
    * force, s. 3(3)(a)(ii) and (b)(ii).
    */
   presenceDaysInCanada?: number;
-  /** Has been issued a Canadian citizenship certificate. Breaks the processing pause. */
-  certificateIssued?: boolean;
   /** At this person's birth, a parent was a foreign diplomat in Canada. s. 3(2). */
   foreignDiplomatParent?: boolean;
 };
@@ -236,12 +234,7 @@ export type MissingFact = {
   documents: string[];
 };
 
-export type UncertaintyFlagId =
-  | "consecutive-q"
-  | "first-gen-reading"
-  | "s1_5-reach"
-  | "cohort-2-death"
-  | "judgment-call";
+export type UncertaintyFlagId = "judgment-call";
 
 export type UncertaintyFlag = {
   id: UncertaintyFlagId;
@@ -267,10 +260,7 @@ export type StopReason = {
   sourceId: string;
 };
 
-export type AdvisoryId =
-  | "processing-pause"
-  | "excluded-cohort-consecutive-q"
-  | "excluded-cohort-death";
+export type AdvisoryId = "deceased-ancestor" | "derived-paragraph";
 
 export type Advisory = {
   id: AdvisoryId;

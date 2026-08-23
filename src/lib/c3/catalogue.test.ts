@@ -25,7 +25,7 @@ import { ACT_1947, NFLD_UNION } from "@/lib/c3/dates";
 import { DEEMING, effectiveDateFor } from "@/lib/c3/deeming";
 import { DOCUMENTS } from "@/lib/c3/documents";
 import { FACTS, FACTS_WITHOUT_DEFAULTS, documentsFor, questionFor } from "@/lib/c3/facts";
-import { ALL_ORG_IDS, PROCESSING_PAUSE_ORG_ID, orgIdFor } from "@/lib/c3/orgIds";
+import { ALL_ORG_IDS, orgIdFor } from "@/lib/c3/orgIds";
 import { TIE_BREAK_ORDER, outranks, resolvePrecedence } from "@/lib/c3/precedence";
 import { RULES } from "@/lib/c3/rules";
 import { CLASSIFIED_PARAGRAPHS } from "@/lib/c3/types";
@@ -208,7 +208,6 @@ describe("the ORG ID table", () => {
     for (const org of ALL_ORG_IDS) {
       expect(org.id, org.name).toMatch(/^O\d{12}$/);
     }
-    expect(PROCESSING_PAUSE_ORG_ID).toMatch(/^O\d{12}$/);
   });
 
   it("has no duplicate IDs", () => {

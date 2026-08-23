@@ -213,17 +213,6 @@ export const FACTS: Record<FactId, FactEntry> = {
     // either way would invent the answer.
     documents: "physical-presence",
   },
-  certificateIssued: {
-    id: "certificateIssued",
-    short: "Citizenship certificate",
-    question:
-      "Has {person} ever been issued a Canadian citizenship certificate?",
-    why: "IRCC's 11 December 2025 bulletin pauses a file where no certificate was ever issued to the family member whose status was corrected by Bill C-24 or C-37. Obtaining one for that ancestor breaks the criterion.",
-    defaultWhenUnasked: false,
-    defaultStatement:
-      "assumed never to have been issued a Canadian citizenship certificate",
-    documents: "citizenship-certificate",
-  },
   foreignDiplomatParent: {
     id: "foreignDiplomatParent",
     short: "Parent a foreign diplomat",

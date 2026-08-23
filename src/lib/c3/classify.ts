@@ -22,7 +22,7 @@ import {
 } from "./dates";
 import type { IsoDate } from "./dates";
 import { applyBars } from "./bars";
-import { buildAdvisories, deathCohortFlag, reachFlags } from "./advisory";
+import { buildAdvisories } from "./advisory";
 import { deemingProvisionFor, effectiveDateFor } from "./deeming";
 import { DOCUMENTS } from "./documents";
 import { FACTS, documentsFor, questionFor } from "./facts";
@@ -115,28 +115,14 @@ function runChain(people: Person[], applicantIndex: number): ChainResult {
     statuses.push(classifyPerson(people[i], statuses[i - 1] ?? null, i));
   }
 
-  // Two flags need the whole chain rather than one person.
-  for (const status of statuses) {
-    const cohort = deathCohortFlag(status);
-    if (cohort !== null) status.flags.push(cohort);
-  }
-  for (const flag of reachFlags(statuses)) {
-    const target = statuses.find((s) => s.personId === flag.personId);
-    target?.flags.push(flag);
-  }
-
-  const advisories = buildAdvisories(statuses, people, applicantIndex);
+  const advisories = buildAdvisories(statuses);
   const applicant = statuses[applicantIndex];
 
   return {
     statuses,
     applicant,
     applicantIndex,
-    headline: headlineFor(
-      applicant,
-      advisories.length > 0,
-      lacksAnchor(people, statuses),
-    ),
+    headline: headlineFor(applicant, lacksAnchor(people, statuses)),
     advisories,
     // Keyed on the statement rather than the fact where there is no fact. The
     // aliveness assumption is made per date, and collapsing two dates into one
@@ -851,12 +837,17 @@ function lacksAnchor(people: Person[], statuses: Status[]): boolean {
   );
 }
 
-function headlineFor(
-  applicant: Status,
-  hasAdvisories: boolean,
-  noAnchor: boolean,
-): Headline {
-  const flagged = applicant.flags.length > 0 || hasAdvisories;
+/**
+ * Confidence tracks the applicant's own uncertainty flags and nothing else.
+ *
+ * It used to count advisories too, back when an advisory meant "IRCC has set
+ * files like this aside". They no longer say that: an advisory now reports the
+ * guidance a chain is read under, which is as often the reason to be confident
+ * as the reason not to be. Counting one would put "read the flags before
+ * relying on this" on top of an answer whose flags say it is sound.
+ */
+function headlineFor(applicant: Status, noAnchor: boolean): Headline {
+  const flagged = applicant.flags.length > 0;
   const base = {
     paragraph: applicant.paragraph,
     effectiveDate: applicant.effectiveDate,

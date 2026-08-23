@@ -22,7 +22,6 @@ export type DocumentKey =
   | "registration-of-birth-abroad"
   | "crown-service"
   | "physical-presence"
-  | "citizenship-certificate"
   | "diplomatic-status"
   | "date-of-death";
 
@@ -77,9 +76,6 @@ export const DOCUMENTS: Record<DocumentKey, string[]> = {
   "physical-presence": [
     "Form CIT 0555, the parental physical presence declaration",
     "Passport stamps, entry and exit records, school and employment records covering every period in Canada before the birth",
-  ],
-  "citizenship-certificate": [
-    "The citizenship certificate itself, or a Search of Citizenship Records (CIT 0058) confirming whether one was ever issued",
   ],
   "diplomatic-status": [
     "Evidence of the parents' status in Canada at the birth: accreditation records, or a permanent resident landing record showing they were not accredited",

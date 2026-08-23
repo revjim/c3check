@@ -147,13 +147,6 @@ const BY_PARAGRAPH: Partial<Record<Paragraph, OrgId>> = {
 };
 
 /**
- * The processing-pause ORG ID from the 11 December 2025 program bulletin,
- * ATIP p. 157. Attached to the file, not to a paragraph: "Add ORG ID
- * O182884345242" and send a Notice of Delay.
- */
-export const PROCESSING_PAUSE_ORG_ID = "O182884345242";
-
-/**
  * The ORG ID for a classified person, or null if the table has none for them.
  *
  * Returns null below the second generation abroad, because every row in the

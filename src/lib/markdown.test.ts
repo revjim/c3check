@@ -139,10 +139,9 @@ describe("reportMarkdown", () => {
     expect(text).toContain("That is not a 'no'.");
   });
 
-  it("carries the processing pause with its ORG ID and the O-not-zero note", () => {
+  it("carries the advisories and their actions", () => {
     const text = markdown(gcmsChain);
-    expect(text).toContain("ORG ID: O182884345242");
-    expect(text).toContain("capital letter O, not a zero");
+    expect(text).toContain("What IRCC is doing with files like this");
     expect(text).toContain("**What you can do.**");
   });
 

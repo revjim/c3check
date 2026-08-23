@@ -41,7 +41,7 @@ export {
   questionFor,
 } from "./facts";
 export type { FactEntry } from "./facts";
-export { ALL_ORG_IDS, PROCESSING_PAUSE_ORG_ID, orgIdFor } from "./orgIds";
+export { ALL_ORG_IDS, orgIdFor } from "./orgIds";
 export { TIE_BREAK_ORDER, outranks, resolvePrecedence } from "./precedence";
 export { RULES, ruleTitleFor } from "./rules";
 export type { Rule, RuleContext, RuleVerdict } from "./rules";

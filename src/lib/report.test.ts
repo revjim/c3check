@@ -117,14 +117,13 @@ describe("reportText", () => {
     expect(text).toContain("That is not a 'no'.");
   });
 
-  it("carries the processing pause with its ORG ID and the O-not-zero note", () => {
+  it("carries an advisory with its source into the plain-text report", () => {
     const result = classifyChain(gcmsChain);
-    const pause = result.advisories.find((a) => a.id === "processing-pause");
-    expect(pause?.orgId).toBe("O182884345242");
+    const advisory = result.advisories.find((a) => a.id === "deceased-ancestor");
+    expect(advisory).toBeDefined();
 
     const text = report(gcmsChain, result);
-    expect(text).toContain("ORG ID: O182884345242");
-    expect(text).toContain("capital letter O, not a zero");
+    expect(text).toContain("WHAT IRCC IS DOING WITH FILES LIKE THIS");
     expect(text).toContain("What you can do:");
   });
 

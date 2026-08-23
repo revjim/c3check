@@ -170,15 +170,7 @@ function Report({ line }: { line: LineDraft }) {
         applicantLabel="you"
       />
 
-      <Advisories
-        result={result}
-        line={line}
-        onSetFact={(personId, factId, value) =>
-          updateLine(line.id, (current) =>
-            setFact(current, personId, factId, value),
-          )
-        }
-      />
+      <Advisories result={result} />
 
       <section
         aria-labelledby="generations"

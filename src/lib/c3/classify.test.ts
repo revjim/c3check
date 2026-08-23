@@ -82,12 +82,17 @@ describe("the published GCMS chain", () => {
     expect(g1.trace.some((t) => t.provision === "3(1.2)")).toBe(true);
   });
 
-  it("leads with a headline that carries its own uncertainty", () => {
+  it("leads with a clear headline: nothing about this chain is now in doubt", () => {
+    // It was "flagged" while the second-generation (q) and the q -> q pair were
+    // open questions. The guidance at ATIP pp. 134 to 136 answered both, and an
+    // answer that reproduces a real IRCC classification exactly should not tell
+    // the reader to be wary of it. What it rests on is still listed, separately.
     const { headline } = classifyChain(gcmsChain);
     expect(headline.verdict).toBe("qualifies");
     expect(headline.paragraph).toBe("g");
-    expect(headline.confidence).toBe("flagged");
+    expect(headline.confidence).toBe("clear");
     expect(headline.summary).toMatch(/3\(1\)\(g\)/);
+    expect(headline.summary).not.toMatch(/Read the flags/);
   });
 });
 
@@ -277,10 +282,6 @@ describe("Newfoundland", () => {
     ];
     const statuses = classifyChain(chain).statuses;
     expect(statuses.map((s) => s.paragraph)).toEqual(["d", "r", "r"]);
-    expect(statuses[2].flags.map((f) => f.id)).toContain("consecutive-q");
-    expect(statuses[2].flags.find((f) => f.id === "consecutive-q")?.title).toMatch(
-      /\(r\)/,
-    );
   });
 
   it("treats a post-union Newfoundland birth as a birth in Canada", () => {
@@ -417,68 +418,61 @@ describe("detect and stop", () => {
 });
 
 describe("the advisory layer", () => {
-  it("raises the processing pause for the GCMS chain and says how to break it", () => {
-    const pause = classifyChain(gcmsChain).advisories.find(
-      (a) => a.id === "processing-pause",
-    );
-    expect(pause?.orgId).toBe("O182884345242");
-    expect(pause?.action).toMatch(/certificate/i);
-  });
-
-  it("drops the pause once the remedied ancestor holds a certificate", () => {
-    const withCertificates = ["g0", "g1", "g2"].reduce(
-      (chain, id) => withFacts(chain, id, { certificateIssued: true }),
-      gcmsChain,
-    );
-    const advisories = classifyChain(withCertificates).advisories;
-    expect(advisories.find((a) => a.id === "processing-pause")).toBeUndefined();
-  });
-
-  it("flags consecutive (q)s as the cohort IRCC has set aside", () => {
+  it("says IRCC's guidance covers a (q) whose parent is also a (q)", () => {
     const result = classifyChain(gcmsChain);
-    expect(result.statuses[3].flags.map((f) => f.id)).toContain("consecutive-q");
-    expect(
-      result.advisories.some((a) => a.id === "excluded-cohort-consecutive-q"),
-    ).toBe(true);
+    const advisory = result.advisories.find((a) => a.id === "derived-paragraph");
+    expect(advisory?.title).toMatch(/\(q\) whose parent is also a \(q\)/);
+    expect(advisory?.detail).toMatch(/deemed to be citizens as of January 1, 1947/);
   });
 
-  it("flags an ancestor who died before the amendment that remedied them", () => {
+  it("says a death in the line does not break the claim, and what to evidence", () => {
+    const result = classifyChain(gcmsChain);
+    const advisory = result.advisories.find((a) => a.id === "deceased-ancestor");
+    expect(advisory?.detail).toMatch(/2009, 2015 or 2025 amendments/);
+    expect(advisory?.action).toMatch(/evidence/i);
+  });
+
+  it("raises no advisory that tells anyone their file is on hold", () => {
+    for (const chain of [gcmsChain, femaleAnchorChain, overlapChain]) {
+      for (const advisory of classifyChain(chain).advisories) {
+        expect(`${advisory.title} ${advisory.detail} ${advisory.action ?? ""}`).not.toMatch(
+          /set aside|on hold|not finalis|paused/i,
+        );
+      }
+    }
+  });
+
+  it("names an ancestor who died before the amendment that remedied them", () => {
     const result = classifyChain(gcmsChain);
     const g0 = result.statuses[0];
     expect(g0.remediedBy).toBe("c-24");
-    expect(g0.flags.map((f) => f.id)).toContain("cohort-2-death");
+    const advisory = result.advisories.find((a) => a.id === "deceased-ancestor");
+    expect(advisory?.personIds).toContain(g0.personId);
   });
 
-  it("flags a claim running through more than two deceased generations", () => {
-    const threeDead = ["g2", "g3"].reduce(
-      (chain, id) => withFacts(chain, id, {}),
-      gcmsChain,
-    ).map((p) =>
+  it("names every deceased generation the claim runs through, however many", () => {
+    // Subsection 3(1.5) reaches "their parent or both their parent and their
+    // parent's parent" and no further, which once looked like a ceiling. The
+    // guidance says "parent, grandparent, or ancestor", so there is none.
+    const threeDead = gcmsChain.map((p) =>
       p.id === "g2"
         ? { ...p, deathDate: "1999-01-01" }
         : p.id === "g3"
           ? { ...p, deathDate: "2005-01-01" }
           : p,
     );
-    const result = classifyChain(threeDead);
-    expect(result.flags.map((f) => f.id)).toContain("s1_5-reach");
+    const advisory = classifyChain(threeDead).advisories.find(
+      (a) => a.id === "deceased-ancestor",
+    );
+    expect(advisory?.personIds.length).toBeGreaterThan(2);
   });
 
-  it("does not flag a reach that 3(1.5) actually covers", () => {
-    // Two consecutive deceased generations is exactly what the subsection says.
+  it("leaves a second-generation (q) unflagged, and explains it at chain level", () => {
     const result = classifyChain(gcmsChain);
-    expect(result.flags.map((f) => f.id)).not.toContain("s1_5-reach");
-  });
-
-  it("flags the first-generation reading only where it could bite", () => {
-    const result = classifyChain(gcmsChain);
-    // G1 is the first generation abroad: statute and guidance agree there.
-    expect(result.statuses[1].flags.map((f) => f.id)).not.toContain(
-      "first-gen-reading",
-    );
-    expect(result.statuses[2].flags.map((f) => f.id)).toContain(
-      "first-gen-reading",
-    );
+    expect(result.statuses[2].paragraph).toBe("q");
+    expect(result.statuses[2].generationAbroad).toBe(2);
+    expect(result.statuses[2].flags).toEqual([]);
+    expect(result.advisories.some((a) => a.id === "derived-paragraph")).toBe(true);
   });
 });
 
