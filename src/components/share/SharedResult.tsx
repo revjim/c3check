@@ -143,7 +143,7 @@ export function SharedResult({ line, code }: { line: SharedLine; code: string })
             This is not legal or immigration advice.
           </strong>{" "}
           c3check is an educational tool that reads a statute, and it can be
-          wrong. Only IRCC can decide whether someone is a citizen.
+          wrong.
         </p>
         <p className="mt-3">
           Verify any of this against the{" "}

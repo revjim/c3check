@@ -124,7 +124,7 @@ export function reportMarkdown(
   bullet(`Worked out by ${SITE_NAME}, ${url}`);
   line();
   para(
-    "**Not legal or immigration advice**, and not written by a lawyer. This is an educational tool that reads a statute. Only IRCC can decide whether someone is a citizen. Verify any of this against the sources listed at the end and consult a licensed lawyer or a CICC member before acting on it.",
+    "**Not legal or immigration advice**, and not written by a lawyer. This is an educational tool that reads a statute. Verify any of this against the sources listed at the end and consult a licensed lawyer or a CICC member before acting on it.",
   );
   para(
     "**This file contains personal information about living people**: names, birth dates, places of birth and dates of death, for you and for your relatives, none of whom agreed to anything. It was written on your own device and nothing was uploaded to produce it. Where it goes next is entirely up to you, and it goes wherever you send it.",

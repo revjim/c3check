@@ -17,7 +17,7 @@ const STEPS = [
     body: "Most questions never get asked. You only see the ones that can change your answer, and each explains why it is being asked.",
   },
   {
-    title: "Get a table you can act on",
+    title: "Get a table based on your family line",
     body: "Every relative, the paragraph that applies to them, when their citizenship took effect, and why, plus the documents to chase if something is still unknown.",
   },
 ];

@@ -50,7 +50,7 @@ export const CONSENT_KEY = "c3check.consent.v1";
 export const DRAFT_KEY = "c3check.draft.v1";
 
 /** Last substantive revision of /terms and /privacy. */
-export const POLICY_UPDATED = "22 August 2026";
+export const POLICY_UPDATED = "23 August 2026";
 
 /**
  * Last substantive change to the tool itself, shown in the footer on every page.

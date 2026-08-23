@@ -13,7 +13,7 @@ import {
 const POINTS = [
   {
     heading: "This is not legal or immigration advice",
-    body: "It is an educational tool that reads a statute. Only IRCC can decide whether you are a citizen, and only a licensed lawyer or CICC member can advise you on your own situation.",
+    body: "It is an educational tool that reads a statute. Only a licensed lawyer or CICC member can advise you on your own situation.",
   },
   {
     heading: "It can be wrong",
