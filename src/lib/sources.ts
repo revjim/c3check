@@ -89,7 +89,7 @@ export const SOURCES: Source[] = [
     title: "ATIP release 1A-2025-14201: internal C-3 procedural notes",
     citation: "157 pages, released under the Access to Information Act",
     url: "https://cdn.prod.website-files.com/6444f6b1b45963cb621883a9/6a74966e9f0dd74ffd833804_1A-2025-14201_Optimized.pdf",
-    note: "Internal IRCC material: the transition guide, officer training notes, and the ORG ID table used to route applications. It also discloses two cohorts whose applications are being set aside pending further instructions. Portions are withheld under section 23.",
+    note: "Internal IRCC material: the transition guide, officer training notes, and the ORG ID table used to route applications. Portions are withheld under section 23. The release is not of one date, and the order matters: the transition guide is carried by an email timestamped 12 December 2025 (p. 81) saying Bill C-3 \"will be coming into force\", and the officer training deck says at p. 138 that the bill \"is expected to come into force on December 15\". The guidance at pp. 132 to 136 describes that coming into force in the past tense, and is the latest word in the release on how a deceased ancestor and a second-generation (q) are to be treated. Where the earlier documents and that guidance disagree, this tool follows the guidance.",
   },
   {
     id: "marin-atip-analysis",

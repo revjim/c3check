@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Collapsible } from "@/components/result/Collapsible";
+import { CHANGELOG } from "@/lib/changelog";
+import { formatDate } from "@/lib/format";
 import { ACT_AS_OF, SOURCES, SOURCES_BY_KIND } from "@/lib/sources";
 
 export const metadata: Metadata = {
@@ -52,6 +55,44 @@ export default function SourcesPage() {
         );
       })}
 
+      <div className="mt-16 rounded-lg border border-border bg-surface p-5">
+        <Collapsible
+          id="changelog"
+          summary={
+            <h2 className="text-sm font-medium">
+              What has changed
+              <span className="ml-2 font-normal text-subtle">
+                {CHANGELOG.length} updates since{" "}
+                {formatDate(CHANGELOG[CHANGELOG.length - 1].date)}
+              </span>
+            </h2>
+          }
+        >
+          <p className="mt-3 text-sm leading-6 text-subtle">
+            Changes that could alter what this tool tells you about your own
+            family. A result printed last month and one printed today can
+            differ; this is where to find out why.
+          </p>
+          <ol className="mt-6 space-y-8">
+            {CHANGELOG.map((entry) => (
+              <li key={`${entry.date}-${entry.summary}`}>
+                <p className="text-xs font-semibold uppercase tracking-widest text-subtle">
+                  {formatDate(entry.date)}
+                </p>
+                <h3 className="mt-1 font-medium">{entry.summary}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  {entry.detail}
+                </p>
+                {entry.credit === undefined ? null : (
+                  <p className="mt-2 text-sm leading-6 text-subtle">
+                    {entry.credit}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </Collapsible>
+      </div>
     </div>
   );
 }
