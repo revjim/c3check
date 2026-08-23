@@ -20,6 +20,7 @@ export type DocumentKey =
   | "loss-and-restoration"
   | "adoption"
   | "registration-of-birth-abroad"
+  | "admission-for-permanent-residence"
   | "crown-service"
   | "physical-presence"
   | "diplomatic-status"
@@ -68,6 +69,11 @@ export const DOCUMENTS: Record<DocumentKey, string[]> = {
   "registration-of-birth-abroad": [
     "Certificate of Registration of Birth Abroad, if one was issued",
     "Search of Citizenship Records (CIT 0058), which will show a registration under the 1946 or 1952 Act",
+  ],
+  "admission-for-permanent-residence": [
+    "Landing record (Form 1000 / IMM 1000), or the border-entry record, dated before 1 January 1947",
+    "Canadian immigration record of entry, or the ship's passenger manifest showing admission for settlement",
+    "Census returns and school records placing the household in Canada before 1947",
   ],
   "crown-service": [
     "Service record or letter of employment showing the posting was outside Canada with the Canadian Armed Forces, the federal public administration or a provincial public service",

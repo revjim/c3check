@@ -136,8 +136,27 @@ export type PersonFacts = {
    * A birth abroad registered with Canadian authorities under the 1946 or 1952
    * Act, which made the person a citizen from birth at the time. Rare, and it is
    * what separates (d) from (g).
+   *
+   * Registration is section 5(b)(ii), and section 5 reaches only births *after*
+   * the 1946 Act came into force. For a birth abroad before 1947 the route is
+   * section 4(b), which has no registration limb; the two facts below are what
+   * it turns on instead.
    */
   birthAbroadRegistered?: boolean;
+  /**
+   * On 1 January 1947, had been lawfully admitted to Canada for permanent
+   * residence. One half of the closing condition in section 4(b) of the 1946
+   * Act; the other half, being a minor that day, the engine derives from the
+   * birth date.
+   */
+  admittedForPRBefore1947?: boolean;
+  /**
+   * At this person's birth, the parent through whom they claim was a British
+   * subject who had Canadian domicile. Section 4(b)(ii) of the 1946 Act. Asked
+   * about the parent's status *at the birth*, which is not the same question as
+   * `canadianDomicileOnPivot` asks about the pivot date.
+   */
+  parentDomiciledAtBirth?: boolean;
   /** At this person's birth, a parent was in Crown service abroad. s. 3(5)(a). */
   crownServiceParent?: boolean;
   /** At their parent's birth, a grandparent was in Crown service abroad. s. 3(5)(b). */
@@ -234,7 +253,7 @@ export type MissingFact = {
   documents: string[];
 };
 
-export type UncertaintyFlagId = "judgment-call";
+export type UncertaintyFlagId = "judgment-call" | "parent-line";
 
 export type UncertaintyFlag = {
   id: UncertaintyFlagId;
@@ -280,6 +299,13 @@ export type Status = {
   /** Copied through so downstream rules and advisories need only the Status. */
   birthDate: IsoDate;
   deathDate: IsoDate | null;
+  /**
+   * The birthplace resolved against the birth date, so a child's rules can ask
+   * where its parent was born without re-resolving pre-union Newfoundland.
+   * Section 4(b)(i) of the 1946 Act needs exactly that: it asks whether the
+   * parent was born *in Canada*, which before 1 April 1949 Newfoundland was not.
+   */
+  place: BirthplaceClass;
   outcome: Outcome;
   /**
    * The winning paragraph. Null when the person is a citizen otherwise than

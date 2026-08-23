@@ -46,7 +46,7 @@ import type {
  * (d) rather than a (g).
  */
 export type FormerActCitizenship =
-  | { state: "citizen"; from: IsoDate; basis: string }
+  | { state: "citizen"; from: IsoDate; basis: string; flags?: FlagSeed[] }
   | { state: "not-citizen"; why: string }
   | { state: "unknown"; missing: FactId[]; why: string };
 

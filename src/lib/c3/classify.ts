@@ -17,6 +17,7 @@ import {
   NFLD_UNION,
   isBefore,
   isOnOrAfter,
+  isOnOrBefore,
   pivotFor,
   resolvePlace,
 } from "./dates";
@@ -203,6 +204,7 @@ function classifyPerson(
     label,
     birthDate: person.birthDate,
     deathDate: person.deathDate ?? null,
+    place,
     generationAbroad,
     trace,
     flags,
@@ -239,7 +241,10 @@ function classifyPerson(
 
   // --- Derived: citizenship under the 1946 and 1952 Acts -------------------
 
-  const formerAct = formerActCitizenship(person, place, pivot, bool, aliveOn);
+  const formerAct = formerActCitizenship(person, place, pivot, bool, aliveOn, parent);
+  for (const seed of formerAct.state === "citizen" ? (formerAct.flags ?? []) : []) {
+    flags.push({ ...seed, personId: person.id });
+  }
   const became1947ActCitizen =
     formerAct.state === "citizen" && formerAct.from === ACT_1947;
   const became1949ActCitizen =
@@ -424,7 +429,7 @@ function classifyPerson(
     if (formerAct.state === "citizen") {
       trace.push({
         provision: "Canadian Citizenship Act, S.C. 1946, c. 15",
-        sourceId: "citizenship-act",
+        sourceId: "canadian-citizenship-act-1946",
         kind: "note",
         because: `${formerAct.basis}. No paragraph of section 3(1) as it now reads describes them, because none needs to; they were already a citizen. Paragraph 3(1)(q) refers to exactly this person as a parent.`,
       });
@@ -576,6 +581,15 @@ function detectStop(
 // Citizenship under the former Act
 // ---------------------------------------------------------------------------
 
+/**
+ * The last birth date that was *not* a minor's on 1 January 1947.
+ *
+ * Section 2(l) of the 1946 Act defines a minor as a person who has not attained
+ * twenty-one years. Someone born on 1 January 1926 attained twenty-one on the
+ * commencement date itself, so the boundary is inclusive on this side of it.
+ */
+const MINOR_ON_COMMENCEMENT = "1926-01-01" as IsoDate;
+
 const WHY_ALIVE =
   "Several paragraphs describe a person's status *on* a particular date, 1 January 1947 or 1 April 1949, which someone who had already died cannot have had.";
 
@@ -585,6 +599,7 @@ function formerActCitizenship(
   pivot: IsoDate,
   bool: (id: FactId) => boolean | undefined,
   aliveOn: (date: IsoDate) => boolean,
+  parent: Status | null,
 ): FormerActCitizenship {
   const birth = person.birthDate;
 
@@ -625,7 +640,7 @@ function formerActCitizenship(
     return {
       state: "citizen",
       from: ACT_1947,
-      basis: `born in Canada, still a British subject on 1 January 1947, and so a citizen on that day under the Canadian Citizenship Act, S.C. 1946, c. 15`,
+      basis: `born in Canada, still a British subject on 1 January 1947, and so a natural-born citizen on that day under section 4(a) of the Canadian Citizenship Act, S.C. 1946, c. 15`,
     };
   }
 
@@ -657,14 +672,30 @@ function formerActCitizenship(
     };
   }
 
-  // Born abroad.
-  if (bool("birthAbroadRegistered") === true) {
-    const from = isBefore(birth, ACT_1947) ? ACT_1947 : birth;
-    return {
-      state: "citizen",
-      from,
-      basis: `born outside Canada with the birth registered under the Canadian Citizenship Act then in force, and so a citizen from ${from}`,
-    };
+  // Born abroad. Two different sections, and the birth date picks which.
+  //
+  // Section 5 reaches a birth *after* the Act came into force, and makes the
+  // person a citizen from birth where the birth was registered, s. 5(b)(ii).
+  // Section 4(b) is the only operation-of-law route for a birth *before* that
+  // day, and it has no registration limb at all: it asks about the parent's
+  // status at the birth and about the person's own position on 1 January 1947.
+  //
+  // Running one registration test across both eras was wrong in a way that
+  // changed answers rather than only wording. It made 1947 citizens of people
+  // section 5 never reached, and paragraphs (o) to (r) each exclude anyone who
+  // "did not become a citizen on that day", so it moved them out of (q) and
+  // into (d).
+  if (isOnOrAfter(birth, ACT_1947)) {
+    if (bool("birthAbroadRegistered") === true) {
+      return {
+        state: "citizen",
+        from: birth,
+        basis: `born outside Canada on ${birth} with the birth registered under the Canadian Citizenship Act then in force, section 5(b)(ii) of S.C. 1946, c. 15 and its successor in the 1952 consolidation, and so a citizen from birth`,
+      };
+    }
+  } else {
+    const fourB = sectionFourB(birth, bool, aliveOn, parent);
+    if (fourB !== null) return fourB;
   }
   // Domicile on the pivot date can only matter for someone alive before it.
   if (
@@ -675,12 +706,99 @@ function formerActCitizenship(
     return {
       state: "citizen",
       from: pivot,
-      basis: `a British subject with Canadian domicile on ${pivot}, and so a citizen on that day under the Canadian Citizenship Act`,
+      basis: `a British subject with Canadian domicile on ${pivot}, and so a citizen on that day under paragraph 9(1)(b) of the Canadian Citizenship Act, S.C. 1946, c. 15`,
     };
   }
   return {
     state: "not-citizen",
-    why: "born outside Canada, with no registration of the birth under the former Act and no Canadian domicile on the relevant date",
+    why: isBefore(birth, ACT_1947)
+      ? "born outside Canada before 1947, and section 4(b) of the 1946 Act is not established on the facts given: it needed a parent born in Canada, or one with Canadian domicile at the birth, and needed this person to be either a minor or landed for permanent residence on 1 January 1947"
+      : "born outside Canada, with no registration of the birth under the former Act and no Canadian domicile on the relevant date",
+  };
+}
+
+/**
+ * Section 4(b) of the Canadian Citizenship Act, S.C. 1946, c. 15: a person born
+ * outside Canada before the Act came into force is a natural-born citizen if
+ *
+ *   - their parent (i) was born in Canada and had not become an alien by the
+ *     time of this birth, or (ii) was a British subject with Canadian domicile
+ *     at the time of this birth; and
+ *   - at the commencement of the Act they had not themselves become an alien; and
+ *   - at the commencement they had either been lawfully admitted to Canada for
+ *     permanent residence or were still a minor, which s. 2(l) puts at under 21.
+ *
+ * Returns null, not `not-citizen`, where a limb fails: section 9(1) has still to
+ * be tried, and "section 4(b) does not reach them" is not "they were not a
+ * citizen".
+ *
+ * **Conservative on purpose.** Where a limb cannot be established the section is
+ * not claimed and the person falls through to paragraph (q), which is the
+ * paragraph the current Act wrote for the people section 4(b) missed. Both
+ * answers make them a citizen, so the cost of under-claiming is the paragraph
+ * rather than the verdict, and (q) carries the 3(2.1) and 3(2.5) bars while (d)
+ * carries neither. That asymmetry is why this leans the way it does.
+ */
+function sectionFourB(
+  birth: IsoDate,
+  bool: (id: FactId) => boolean | undefined,
+  aliveOn: (date: IsoDate) => boolean,
+  parent: Status | null,
+): FormerActCitizenship | null {
+  // Cheapest first, and every one of these is free of a question.
+  if (!aliveOn(ACT_1947)) return null;
+
+  // Limb (i). Read off the line rather than asked: a parent born in Canada who
+  // became a citizen on 1 January 1947 had plainly not become an alien by then,
+  // and so had not become one at the earlier birth either. The converse does not
+  // hold, a parent who naturalised away *after* this birth still satisfies (i)
+  // on its own words, and this misses them. That is the safe direction.
+  const parentBornInCanada =
+    parent !== null && parent.place === "canada" && parent.became1947ActCitizen;
+
+  // Limb (ii) is a fact about the parent on the day of this birth, which no
+  // answer about the pivot date can supply. Only read where (i) has failed.
+  const parentDomiciled = !parentBornInCanada && bool("parentDomiciledAtBirth") === true;
+
+  if (!parentBornInCanada && !parentDomiciled) return null;
+
+  // "or is a minor", s. 2(l): has not attained twenty-one years. Someone born on
+  // 1 January 1926 attained 21 on the commencement date itself and is outside it.
+  const minorAtCommencement = !isOnOrBefore(birth, MINOR_ON_COMMENCEMENT);
+  if (!minorAtCommencement && bool("admittedForPRBefore1947") !== true) return null;
+
+  // Last, because it is the only one that can make a person undetermined, and
+  // asking it of everyone born abroad before 1947 would be noise: it decides
+  // nothing unless the limbs above are already satisfied.
+  const ceased = bool("ceasedBritishSubject");
+  if (ceased === undefined) {
+    return {
+      state: "unknown",
+      missing: ["ceasedBritishSubject"],
+      why: "whether they had become an alien by 1 January 1947 is not known, and section 4(b) of the 1946 Act turns on it: it decides whether they were themselves a citizen that day, and so whether they are a (d) or a (q)",
+    };
+  }
+  if (ceased) return null;
+
+  const via = parentBornInCanada
+    ? `a parent born in Canada who had not become an alien`
+    : `a parent who was a British subject with Canadian domicile at the time`;
+  const closing = minorAtCommencement
+    ? "was still a minor on 1 January 1947"
+    : "had been lawfully admitted to Canada for permanent residence by 1 January 1947";
+  return {
+    state: "citizen",
+    from: ACT_1947,
+    basis: `born outside Canada on ${birth} to ${via}, ${closing}, and had not become an alien by then, and so a natural-born citizen on that day under section 4(b) of the Canadian Citizenship Act, S.C. 1946, c. 15`,
+    flags: [
+      {
+        id: "parent-line",
+        title: "Section 4(b) names the father, not either parent",
+        detail:
+          'Section 4(b) of the 1946 Act runs through "his father, or in the case of a person born out of wedlock, his mother". This tool follows a line rather than a family, and treats the parent in the line as the parent that section speaks of. Where the claim runs through a mother who was married at the birth, the section on its own words did not reach the child, and the answer here is more generous than the 1946 Act was. It changes which paragraph applies, (d) rather than (q), not whether the person is a citizen.',
+        sourceId: "canadian-citizenship-act-1946",
+      },
+    ],
   };
 }
 
@@ -739,6 +857,7 @@ function deathBeforePivotCounterfactual(ctx: RuleContext): DeathCounterfactual {
     ctx.pivot,
     ctx.bool,
     alive,
+    ctx.parent,
   );
   const asIfAlive: RuleContext = { ...ctx, aliveOn: alive, formerAct };
 

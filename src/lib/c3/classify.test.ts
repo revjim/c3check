@@ -178,8 +178,12 @@ describe("a citizen the current Act does not describe", () => {
     expect(g0.became1947ActCitizen).toBe(true);
   });
 
-  it("makes their child abroad a (q) on the literal reading of the parent test", () => {
-    const g1 = classifyChain(chain).statuses[1];
+  it("makes their child abroad a (q) where section 4(b) did not reach them", () => {
+    // (q) is the paragraph for someone the 1946 Act itself missed, and its last
+    // limb says so: "and the person did not become a citizen on that day".
+    // Having become an alien by 1947 is what puts this child outside s. 4(b).
+    const g1 = classifyChain(withFacts(chain, "g1", { ceasedBritishSubject: true }))
+      .statuses[1];
     expect(g1.paragraph).toBe("q");
     const matched = g1.trace.find(
       (t) => t.provision === "3(1)(q)" && t.kind === "matched",
@@ -189,11 +193,124 @@ describe("a citizen the current Act does not describe", () => {
     );
   });
 
+  it("makes that same child a (d) where section 4(b) did reach them", () => {
+    // Born abroad in 1930 to a father born in Canada who was never an alien, and
+    // a minor on 1 January 1947: s. 4(b) of the 1946 Act made them a natural-born
+    // citizen that day. Having become a citizen on that day is exactly what (q)
+    // excludes, so the paragraph is (d) and the date is still 1947.
+    const g1 = classifyChain(withFacts(chain, "g1", { ceasedBritishSubject: false }))
+      .statuses[1];
+    expect(g1.paragraph).toBe("d");
+    expect(g1.effectiveDate).toBe("1947-01-01");
+    expect(g1.became1947ActCitizen).toBe(true);
+    const matched = g1.trace.find(
+      (t) => t.provision === "3(1)(d)" && t.kind === "matched",
+    );
+    expect(matched?.because).toMatch(/section 4\(b\) of the Canadian Citizenship Act/);
+    // The section runs through the father on its own words, and this engine
+    // follows a line rather than a family. Say so rather than bury it.
+    expect(g1.flags.map((f) => f.id)).toContain("parent-line");
+  });
+
+  it("asks whether the child was an alien rather than guessing (d) or (q)", () => {
+    const g1 = classifyChain(chain).statuses[1];
+    expect(g1.outcome).toBe("undetermined");
+    expect(g1.missing.map((m) => m.factId)).toContain("ceasedBritishSubject");
+  });
+
   it("keeps the same person a (d) if they lived past 1977", () => {
     const lived = chain.map((p) =>
       p.id === "g0" ? { ...p, deathDate: undefined } : p,
     );
-    expect(paragraphs(lived)).toEqual(["d", "q"]);
+    expect(paragraphs(withFacts(lived, "g1", { ceasedBritishSubject: true }))).toEqual([
+      "d",
+      "q",
+    ]);
+  });
+});
+
+describe("section 4(b) against section 5(b) of the 1946 Act", () => {
+  // Registration is s. 5(b)(ii), and s. 5 reaches only a birth after the Act
+  // came into force. A birth abroad before 1947 ran through s. 4(b), which has
+  // no registration limb, so answering "yes, it was registered" must not make a
+  // 1947 citizen of someone the former Act never reached.
+  const preUnion: Person[] = [
+    {
+      id: "g0",
+      label: "G0",
+      birthDate: "1890-01-01",
+      birthRegion: "canada",
+      facts: { ceasedBritishSubject: true },
+    },
+    {
+      id: "g1",
+      label: "G1",
+      birthDate: "1920-01-01",
+      birthRegion: "outside",
+      facts: { birthAbroadRegistered: true, ceasedBritishSubject: true },
+    },
+  ];
+
+  it("does not let a registration answer confer citizenship on a pre-1947 birth", () => {
+    const g1 = classifyChain(preUnion).statuses[1];
+    expect(g1.became1947ActCitizen).toBe(false);
+    // A (k) anchor, so the child is an (o): the paragraph the Act wrote for them.
+    expect(g1.paragraph).toBe("o");
+  });
+
+  it("still confers it from birth on a post-1947 birth", () => {
+    const post = preUnion.map((p) =>
+      p.id === "g1" ? { ...p, birthDate: "1950-01-01" as const } : p,
+    );
+    const g1 = classifyChain(post).statuses[1];
+    expect(g1.paragraph).toBe("d");
+    expect(g1.effectiveDate).toBe("1950-01-01");
+    const matched = g1.trace.find(
+      (t) => t.provision === "3(1)(d)" && t.kind === "matched",
+    );
+    expect(matched?.because).toMatch(/section 5\(b\)\(ii\)/);
+  });
+
+  it("does not reach an adult abroad who was never landed in Canada", () => {
+    // The commonest (q) shape, and the one s. 4(b) misses on its closing words:
+    // 27 on 1 January 1947 and never admitted for permanent residence.
+    const adult: Person[] = [
+      {
+        id: "g0",
+        label: "G0",
+        birthDate: "1895-01-01",
+        birthRegion: "canada",
+        facts: { ceasedBritishSubject: false },
+      },
+      {
+        id: "g1",
+        label: "G1",
+        birthDate: "1919-06-01",
+        birthRegion: "outside",
+        facts: { ceasedBritishSubject: false },
+      },
+    ];
+    expect(paragraphs(adult)).toEqual(["d", "q"]);
+  });
+
+  it("reaches that same adult once they were landed for permanent residence", () => {
+    const landed: Person[] = [
+      {
+        id: "g0",
+        label: "G0",
+        birthDate: "1895-01-01",
+        birthRegion: "canada",
+        facts: { ceasedBritishSubject: false },
+      },
+      {
+        id: "g1",
+        label: "G1",
+        birthDate: "1919-06-01",
+        birthRegion: "outside",
+        facts: { ceasedBritishSubject: false, admittedForPRBefore1947: true },
+      },
+    ];
+    expect(paragraphs(landed)).toEqual(["d", "d"]);
   });
 });
 

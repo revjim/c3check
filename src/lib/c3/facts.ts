@@ -175,11 +175,33 @@ export const FACTS: Record<FactId, FactEntry> = {
     short: "Birth abroad registered",
     question:
       "Was {person}'s birth abroad registered with Canadian authorities at the time, under the 1946 or 1952 Act?",
-    why: "A registered birth abroad made the person a citizen from birth back then. An unregistered one is what paragraph 3(1)(g) exists to fix. Registration was uncommon, so the default is 'no'.",
+    why: "A birth abroad registered under section 5(b)(ii) made the person a citizen from birth back then. An unregistered one is what paragraph 3(1)(g) exists to fix. Registration was uncommon, so the default is 'no'. It is only asked about a birth on or after 1 January 1947: section 5 reaches only births after the 1946 Act came into force, and a birth abroad before that day ran through section 4(b) instead, which had no registration limb.",
     defaultWhenUnasked: false,
     defaultStatement:
       "assumed that a birth abroad was never registered with Canadian authorities under the former Act",
     documents: "registration-of-birth-abroad",
+  },
+  admittedForPRBefore1947: {
+    id: "admittedForPRBefore1947",
+    short: "Landed in Canada before 1947",
+    question:
+      "By 1 January 1947, had {person} been lawfully admitted to Canada for permanent residence?",
+    why: "Section 4(b) of the 1946 Act made a person born abroad before 1947 a natural-born citizen only if, on the day the Act came into force, they had either been landed for permanent residence or were still a minor. Someone who was an adult living abroad that day fell outside it, which is the gap paragraph 3(1)(q) was later written to close.",
+    defaultWhenUnasked: false,
+    defaultStatement:
+      "assumed not to have been lawfully admitted to Canada for permanent residence before 1947",
+    documents: "admission-for-permanent-residence",
+  },
+  parentDomiciledAtBirth: {
+    id: "parentDomiciledAtBirth",
+    short: "Parent domiciled at the birth",
+    question:
+      "At the time {person} was born, was the parent they claim through a British subject who had Canadian domicile, meaning five years' residence in Canada after being landed?",
+    why: "Section 4(b)(ii) of the 1946 Act reaches a birth abroad before 1947 where the parent held Canadian domicile at the time of that birth. It asks about the parent's status on the day of the birth, not on 1 January 1947, so an answer about the pivot date cannot stand in for it.",
+    defaultWhenUnasked: false,
+    defaultStatement:
+      "assumed that the parent did not hold Canadian domicile at the time of this birth",
+    documents: "canadian-domicile",
   },
   crownServiceParent: {
     id: "crownServiceParent",

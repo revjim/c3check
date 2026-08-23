@@ -40,6 +40,15 @@ export const SOURCES: Source[] = [
     note: `The operative text. Every paragraph this tool assigns, 3(1)(a) through (r), is defined here, along with the deeming provisions in 3(7) and the first-generation limit in 3(3). Consolidated text, last amended ${ACT_AS_OF}.`,
   },
   {
+    id: "canadian-citizenship-act-1946",
+    kind: "statute",
+    title: "Canadian Citizenship Act (the former Act)",
+    citation: "S.C. 1946, c. 15 (10 George VI), assented to 27 June 1946",
+    inForce: "1 January 1947",
+    url: "https://historyofrights.ca/wp-content/uploads/statutes/CN_Citizenship.pdf",
+    note: "The Act the current one keeps pointing back at. Paragraphs 3(1)(d), (q) and (r) are all citations to it, and none of them can be checked without it. The provisions that made someone a citizen by operation of law on 1 January 1947 are section 4 for those born before that day (4(a) born in Canada and not an alien; 4(b) born abroad to a qualifying parent, if not an alien and either landed for permanent residence or still a minor), section 5 for those born after it (5(b)(ii) is the registration requirement, and it reaches only births after commencement), and section 9(1) for citizens other than natural-born, of whom 9(1)(b) is the British subject with Canadian domicile. Section 44A, the Newfoundland provision, was added on the union in 1949 and is not in this print. Scanned from the annual statutes; there is no consolidated text of a pre-1985 Act on the Justice Laws site, and CanLII does not carry it either.",
+  },
+  {
     id: "bill-c-3",
     kind: "bill",
     title: "An Act to amend the Citizenship Act (2025): Bill C-3",
