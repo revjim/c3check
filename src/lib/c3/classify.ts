@@ -6,9 +6,10 @@
  * paragraph and effective date. That is what makes a line computable in a single
  * forward pass, and it is why the engine models a line and not a tree.
  *
- * Three conditions halt a chain rather than guess at it: adoption anywhere in
- * the line, any loss-and-restoration event, and a person who holds citizenship
- * by grant. Each returns a distinct reason and a pointer to the provision.
+ * Three conditions halt a chain rather than guess at it: adoption of someone
+ * whose claim runs through a parent, any loss-and-restoration event, and a
+ * person who holds citizenship by grant. Each returns a distinct reason and a
+ * pointer to the provision.
  */
 
 import {
@@ -35,6 +36,7 @@ import type { FormerActCitizenship, RuleContext } from "./rules";
 import type {
   Amendment,
   Assumption,
+  BirthplaceClass,
   ChainResult,
   FactId,
   Headline,
@@ -214,7 +216,7 @@ function classifyPerson(
 
   // --- Detect and stop -----------------------------------------------------
 
-  const stop = detectStop(person, parent, label, bool);
+  const stop = detectStop(person, parent, place, label, bool);
   if (stop !== null) {
     trace.push({
       provision: stop.provision,
@@ -527,6 +529,7 @@ function classifyPerson(
 function detectStop(
   person: Person,
   parent: Status | null,
+  place: BirthplaceClass,
   label: string,
   bool: (id: FactId) => boolean | undefined,
 ): StopReason | null {
@@ -541,7 +544,21 @@ function detectStop(
     };
   }
 
-  if (bool("adopted") === true) {
+  // Only where the claim runs through a parent, which is only ever a birth
+  // abroad. Every parentage-dependent rule in `rules.ts` opens by requiring
+  // `place === "abroad"`, and the paragraphs a birth in Canada or in pre-union
+  // Newfoundland can reach, (a), (k) and (l), never read the parent at all.
+  // Someone born in Canada is a citizen because of where they were born; who
+  // raised them does not enter into it, and neither does it enter into their
+  // own children's claims, which run through *their* parenthood rather than
+  // through their adoption. Stopping such a line reported a dead end where the
+  // Act has none.
+  //
+  // The place test comes first so the fact is read only where it could matter,
+  // for the same reason paragraph (k) defers `naturalizedInCanada`: otherwise
+  // every Canadian-born anchor collects an assumption that changed nothing, and
+  // the interview puts a question whose answer it will discard.
+  if (place === "abroad" && bool("adopted") === true) {
     return {
       id: "adoption",
       personId: person.id,

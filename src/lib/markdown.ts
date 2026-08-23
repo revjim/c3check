@@ -393,7 +393,7 @@ export function reportMarkdown(
     } Do not resolve an assumption or an unknown by picking whichever reading gives a cleaner answer. The documents named above are what settle them.`,
   );
   para(
-    "**What this tool declines to do.** It stops rather than guess where a line contains an adoption, any loss and later restoration of citizenship, or somebody who already holds citizenship by grant. Those run on different mechanisms with different effective dates, and a wrong answer would be worse than none.",
+    "**What this tool declines to do.** It stops rather than guess where a line contains a person born abroad who was adopted, any loss and later restoration of citizenship, or somebody who already holds citizenship by grant. Those run on different mechanisms with different effective dates, and a wrong answer would be worse than none. An adoption is only a stop where the claim runs through a parent: someone born in Canada, or in Newfoundland and Labrador before the union, is a citizen because of where they were born, so their own adoption changes nothing for them or for the generations below.",
   );
   para(
     `**The state block below is authoritative.** Everything above it is prose written for a person to read. The block is the interview itself, and it is what ${SITE_NAME} reads back: upload this file at ${url}/check/import and every answer is restored, with a trail back into any question. If the prose and the block ever disagree, the block is the data and the prose is a rendering of it.`,

@@ -164,7 +164,7 @@ export const FACTS: Record<FactId, FactEntry> = {
     id: "adopted",
     short: "Adopted",
     question: "Was {person} adopted?",
-    why: "Adoption breaks the descent logic this tool follows. Citizenship for an adopted person runs through a grant under section 5.1, which takes effect from the date of the grant.",
+    why: "Adoption breaks the descent logic this tool follows. Citizenship for an adopted person runs through a grant under section 5.1, which takes effect from the date of the grant. It is only asked about a birth outside Canada: a person born in Canada, or in Newfoundland and Labrador before the union, is a citizen because of where they were born, and no paragraph open to them looks at a parent.",
     defaultWhenUnasked: false,
     defaultStatement:
       "assumed not to have been adopted",

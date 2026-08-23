@@ -505,6 +505,58 @@ describe("detect and stop", () => {
     expect(result.statuses[3].stopReason?.id).toBe("ancestor-stopped");
   });
 
+  // Reported on r/CanadianbyDescent: an adopted anchor born in Canada was
+  // reported as a dead end for the whole line. Adoption only matters where the
+  // claim runs through a parent, and a birth in Canada reaches no paragraph
+  // that looks at one.
+  it("does not stop for an anchor born in Canada who was adopted", () => {
+    const result = classifyChain(withFacts(gcmsChain, "g0", { adopted: true }));
+
+    expect(result.statuses.map((s) => s.paragraph)).toEqual([
+      "k",
+      "o",
+      "q",
+      "q",
+      "g",
+    ]);
+    expect(result.statuses.map((s) => s.outcome)).toEqual(
+      Array(5).fill("qualifies"),
+    );
+  });
+
+  it("does not stop for a pre-union Newfoundland birth either", () => {
+    const result = classifyChain(
+      withFacts(newfoundlandBeforeUnionChain, "g0", { adopted: true }),
+    );
+    expect(result.statuses.map((s) => s.paragraph)).toEqual(["l", "p"]);
+  });
+
+  it("never puts the adoption question about a birth it cannot matter for", () => {
+    // Not merely non-decisive: unread, so the interview has nothing to confirm.
+    const adopted = (personId: string) => (a: { personId: string; factId: string | null }) =>
+      a.personId === personId && a.factId === "adopted";
+    const result = classifyChain(gcmsChain);
+
+    expect(result.assumptions.find(adopted("g0"))).toBeUndefined();
+    expect(result.assumptions.find(adopted("g1"))).toBeDefined();
+  });
+
+  it("still stops at an adoption below a Canadian-born adoptee", () => {
+    const result = classifyChain(
+      withFacts(withFacts(gcmsChain, "g0", { adopted: true }), "g2", {
+        adopted: true,
+      }),
+    );
+    expect(result.statuses.map((s) => s.outcome)).toEqual([
+      "qualifies",
+      "qualifies",
+      "stopped",
+      "stopped",
+      "stopped",
+    ]);
+    expect(result.statuses[2].stopReason?.id).toBe("adoption");
+  });
+
   it("stops at a loss-and-restoration event and names the paragraphs", () => {
     const result = classifyChain(
       withFacts(gcmsChain, "g3", { lostAndRestored: true }),

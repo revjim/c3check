@@ -230,14 +230,18 @@ function descendantStep(line: LineDraft): PlannedStep[] {
  * conditions, so inverting any of them turns the applicant's outcome into
  * `stopped`, and `markDecisiveAssumptions` counts a changed outcome as
  * decisive. They therefore come out decisive for **every person in every
- * chain**. Measured against the fixtures: twenty decisive assumptions for the
- * five-generation `gcmsChain`, six for the two-generation `modernAnchorChain`.
+ * chain** whose birth the engine reads them for. Measured against the fixtures:
+ * twenty decisive assumptions for the five-generation `gcmsChain`, five for the
+ * two-generation `modernAnchorChain`.
  *
- * Dropping them would be worse than asking: an adoption anywhere in a line
- * genuinely voids the whole analysis, and it is exactly the thing worth
- * confirming before someone acts on a result. So they are all asked, gathered
- * onto one screen per generation, which puts a five-generation chain back at
- * five screens rather than twenty.
+ * Dropping them would be worse than asking: an adoption in the descended part
+ * of a line genuinely voids the whole analysis, and it is exactly the thing
+ * worth confirming before someone acts on a result. So they are all asked,
+ * gathered onto one screen per generation, which puts a five-generation chain
+ * back at five screens rather than twenty. `adopted` is the exception to
+ * "every person": a birth in Canada or in pre-union Newfoundland reaches no
+ * paragraph that looks at a parent, so the engine never reads it there and the
+ * question is never put.
  *
  * An assumption with `decisive === undefined` is always the aliveness one in
  * practice, since `invertFact` returns null only for a non-boolean default and
