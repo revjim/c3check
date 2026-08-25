@@ -196,8 +196,10 @@ describe("the fact catalogue", () => {
     const unused = Object.keys(DOCUMENTS).filter(
       (key) => !used.has(key as keyof typeof DOCUMENTS),
     );
-    // `date-of-death` is used by the engine directly, not through a fact.
-    expect(unused).toEqual(["date-of-death"]);
+    // Both of these are used directly rather than through a fact:
+    // `date-of-death` by the engine, `birth-in-canada` by the advisory layer,
+    // which reports it against the anchor rather than against a question.
+    expect([...unused].sort()).toEqual(["birth-in-canada", "date-of-death"]);
   });
 });
 

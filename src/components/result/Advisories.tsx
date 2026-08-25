@@ -49,6 +49,19 @@ export function Advisories({ result }: { result: ChainResult }) {
               </div>
             )}
 
+            {advisory.documents === undefined ? null : (
+              <div className="mt-4 rounded-lg border border-border bg-background p-4">
+                <h4 className="text-sm font-semibold uppercase tracking-widest text-subtle">
+                  What to go and find
+                </h4>
+                <ul className="mt-2 ml-5 list-disc space-y-1 leading-7">
+                  {advisory.documents.map((document) => (
+                    <li key={document}>{humaniseDates(document)}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {advisory.orgId === undefined ? null : (
               <p className="mt-4 text-sm leading-6 text-muted">
                 Files like this are given ORG ID{" "}

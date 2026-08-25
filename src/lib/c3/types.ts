@@ -279,7 +279,10 @@ export type StopReason = {
   sourceId: string;
 };
 
-export type AdvisoryId = "deceased-ancestor" | "derived-paragraph";
+export type AdvisoryId =
+  | "deceased-ancestor"
+  | "derived-paragraph"
+  | "documentary-standard";
 
 export type Advisory = {
   id: AdvisoryId;
@@ -287,6 +290,8 @@ export type Advisory = {
   detail: string;
   /** The thing the user can actually do about it, where there is one. */
   action?: string;
+  /** What to go and find, where the advisory is about evidence. */
+  documents?: string[];
   orgId?: string;
   sourceId: string;
   personIds: string[];

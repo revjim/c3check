@@ -8,7 +8,13 @@
  *
  * Both are reported separately from the classification, never folded into it.
  *
- * Everything here is read from the current guidance in ATIP release
+ * Most of it is guidance. One advisory is not: what IRCC accepted as *proof*
+ * of an anchor's birth, taken from a procedural fairness letter an applicant
+ * published. That is not policy either, but it is the only public account of
+ * the evidentiary standard that reopened an approved file, and a chain that is
+ * right on the law and wrong on the documents fails just as completely.
+ *
+ * Everything else here is read from the current guidance in ATIP release
  * 1A-2025-14201, pages 132 to 136, which is the most recent internal material
  * in that release: it describes Bill C-3's coming into force on 15 December
  * 2025 in the past tense, where every other document in it that touches these
@@ -20,7 +26,8 @@
  * it is what this tool follows.
  */
 
-import { AMEND_2009, AMEND_2015, CIF, isBefore } from "./dates";
+import { AMEND_2009, AMEND_2015, CIF, isBefore, pivotFor } from "./dates";
+import { DOCUMENTS } from "./documents";
 import type { Advisory, Amendment, Status } from "./types";
 
 /** The date each amending Act came into force. */
@@ -121,9 +128,49 @@ export function derivedParagraphAdvisory(statuses: Status[]): Advisory | null {
   };
 }
 
+/**
+ * What the file has to prove about the anchor, and who the proof has to come
+ * from, from the one procedural fairness letter that says so in terms.
+ *
+ * This one is not about the Act at all, which is why it is here rather than in
+ * a rule. Every paragraph in a pre-1947 chain rests on a birth in Canada or in
+ * Newfoundland, that birth is the oldest document in the file and the hardest
+ * to source, and the letter published in June 2026 shows what happens when it
+ * is sourced from the wrong place: an approved proof reopened, and the
+ * certificate called in. The applicant's paragraph was never in dispute.
+ *
+ * Fires on the anchor's birth predating its own pivot date, which is the case
+ * where civil registration is patchy or absent and a family reaches for a
+ * genealogy site instead.
+ */
+export function documentaryStandardAdvisory(statuses: Status[]): Advisory | null {
+  const anchors = statuses.filter(
+    (s) => s.place !== "abroad" && isBefore(s.birthDate, pivotFor(s.place)),
+  );
+  if (anchors.length === 0) return null;
+
+  const who = anchors
+    .map(
+      (s) =>
+        `${s.label} was born in ${s.place === "newfoundland" ? "Newfoundland" : "Canada"} on ${s.birthDate}`,
+    )
+    .join("; ");
+
+  return {
+    id: "documentary-standard",
+    title: "The anchor's birth record is the document IRCC goes after",
+    detail: `${who}, and that birth is what every paragraph below it rests on. A procedural fairness letter published in June 2026 shows the standard being applied to exactly this document. Every record the applicant had filed for that generation was marked "Third Party Source"; the letter says they "are not from acceptable source authorities responsible for creating or maintaining historical records, such as civil registries, vital statistics agencies, or other authorized government bodies as listed in the application instructions", and separately that the "submissions do not include sufficient explanations as to why source documents could not be obtained nor was there sufficient evidence of efforts made to obtain the documents". On that footing IRCC wrote that a proof it had already approved was "approved in error". Two things are worth taking from it. The objection was evidentiary from beginning to end, with no paragraph of the Act in dispute. And a baptismal record taken from a provincial archive's own digital collection was among those refused, so an archive's website is not by itself the source authority being asked for.`,
+    action: `Order the birth on record from the office or archive that holds the register, in the form that office issues, and file that rather than a copy of it from anywhere else. Where the record cannot be had, the letter says what is missing from a file like that: an explanation of why, and evidence of the effort made. So put the negative search result in, and your own account of what you searched. A record you cannot read is treated as a record you have not filed, and one of the documents in that file was refused as illegible as well as third-party.`,
+    documents: DOCUMENTS["birth-in-canada"],
+    sourceId: "pfl-surrender-thread",
+    personIds: anchors.map((s) => s.personId),
+  };
+}
+
 export function buildAdvisories(statuses: Status[]): Advisory[] {
   return [
     deceasedAncestorAdvisory(statuses),
     derivedParagraphAdvisory(statuses),
+    documentaryStandardAdvisory(statuses),
   ].filter((a): a is Advisory => a !== null);
 }

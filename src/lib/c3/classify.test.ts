@@ -601,6 +601,27 @@ describe("the advisory layer", () => {
     expect(advisory?.action).toMatch(/evidence/i);
   });
 
+  it("says what IRCC accepted as proof of the anchor's birth, and from whom", () => {
+    const result = classifyChain(gcmsChain);
+    const advisory = result.advisories.find(
+      (a) => a.id === "documentary-standard",
+    );
+    expect(advisory?.detail).toMatch(/Third Party Source/);
+    expect(advisory?.detail).toMatch(/acceptable source authorities/);
+    expect(advisory?.personIds).toEqual([result.statuses[0].personId]);
+    expect(advisory?.documents?.length).toBeGreaterThan(0);
+  });
+
+  it("raises the documentary advisory only where the anchor predates the pivot", () => {
+    // A birth in Canada in 1960 is on a certificate the province will issue on
+    // request. The letter is about the births that are not.
+    const modern = classifyChain(modernAnchorChain);
+    expect(modern.statuses[0].paragraph).toBe("d");
+    expect(modern.advisories.some((a) => a.id === "documentary-standard")).toBe(
+      false,
+    );
+  });
+
   it("raises no advisory that tells anyone their file is on hold", () => {
     for (const chain of [gcmsChain, femaleAnchorChain, overlapChain]) {
       for (const advisory of classifyChain(chain).advisories) {

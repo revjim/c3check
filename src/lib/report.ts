@@ -522,6 +522,15 @@ export function reportText(
         line();
         para(`What you can do: ${advisory.action}`);
       }
+      if (advisory.documents !== undefined) {
+        line();
+        line("What to go and find:");
+        for (const document of advisory.documents) {
+          for (const [i, wrapped] of wrap(document, WIDTH - 4).entries()) {
+            line(`  ${i === 0 ? "-" : " "} ${wrapped}`);
+          }
+        }
+      }
       if (advisory.orgId !== undefined) {
         line();
         line(`ORG ID: ${advisory.orgId}`);

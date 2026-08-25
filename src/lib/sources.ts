@@ -110,6 +110,15 @@ export const SOURCES: Source[] = [
     note: "Marin Immigration Law filed the access-to-information request that produced release 1A-2025-14201, the document this tool's rules about IRCC's internal procedure are drawn from. Credit for that release belongs to them, not to this project. Their write-up is also the fastest way to understand what is in it: five findings in plain language, including the processing pause and the disclosure that assessments may reach back to the Naturalization Act of 1868.",
   },
   {
+    id: "pfl-surrender-thread",
+    kind: "commentary",
+    title:
+      "Procedural Fairness Letter: Details on Contents (r/Canadiancitizenship)",
+    citation: "r/Canadiancitizenship, June 2026",
+    url: "https://www.reddit.com/r/Canadiancitizenship/comments/1ur6lq5/",
+    note: 'An applicant\'s transcription of the procedural fairness letter that followed the June 2026 request that they surrender their certificate. It is the clearest public statement of what IRCC will accept as proof that an anchor was born in Canada: every document filed for that generation was marked "Third Party Source", and the letter asks instead for records "from acceptable source authorities responsible for creating or maintaining historical records, such as civil registries, vital statistics agencies, or other authorized government bodies as listed in the application instructions". It also faults the file for not explaining why originals could not be obtained, or what was done to try. Among the documents refused was a baptismal record taken from a provincial archive\'s own digital collection. Nothing in the letter turns on a reading of the Act: the applicant\'s paragraph, 3(1)(b), is not in dispute, and the objection is evidentiary from beginning to end. Anonymous forum material, transcribed by the applicant rather than released by the department; evidence of how one file was handled, and authority for nothing.',
+  },
+  {
     id: "canadianbydescent-gcms-thread",
     kind: "commentary",
     title:

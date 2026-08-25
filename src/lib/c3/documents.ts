@@ -22,6 +22,7 @@ export type DocumentKey =
   | "registration-of-birth-abroad"
   | "admission-for-permanent-residence"
   | "crown-service"
+  | "birth-in-canada"
   | "physical-presence"
   | "diplomatic-status"
   | "date-of-death";
@@ -85,6 +86,12 @@ export const DOCUMENTS: Record<DocumentKey, string[]> = {
   ],
   "diplomatic-status": [
     "Evidence of the parents' status in Canada at the birth: accreditation records, or a permanent resident landing record showing they were not accredited",
+  ],
+  "birth-in-canada": [
+    "The civil registration of the birth, from the provincial or territorial vital statistics office that holds it. In Quebec the registrar of civil status holds events from 1 January 1926 onwards, and a birth before that is in the parish registers instead",
+    "For a birth before civil registration reached that place, a certified copy of the parish or church register entry, issued by the archive that holds the register rather than downloaded from its website or from a genealogy site",
+    "Where no record survives, a negative search result from that office or archive, saying what was searched and for what years, together with your own record of the attempt",
+    "Census returns, school records and a baptismal entry as support for the primary record, not in place of it",
   ],
   "date-of-death": [
     "Death certificate, or a burial or probate record",
