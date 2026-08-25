@@ -11,7 +11,7 @@
  * serialises to the same string and the tests never have to pin a clock.
  */
 
-import { DEEMING, provisionOf, ruleTitleFor } from "@/lib/c3";
+import { DEEMING, carriedPastDeath, provisionOf, ruleTitleFor } from "@/lib/c3";
 import type {
   Assumption,
   ChainResult,
@@ -330,7 +330,9 @@ function whyOf(status: Status): string {
     case "stopped":
       return status.stopReason?.title ?? "this tool stops short of classifying them";
     default:
-      return "no paragraph of section 3(1) describes them on the facts given";
+      return carriedPastDeath(status)
+        ? "no paragraph of section 3(1) describes them: they died before the Act that would have made them a citizen came into force, and one of the Act's subsections for a citizen despite the death of a parent carries the claim to the next generation instead"
+        : "no paragraph of section 3(1) describes them on the facts given";
   }
 }
 
@@ -708,7 +710,9 @@ function outcomeWord(status: Status): string {
         ? "Already a citizen under the Canadian Citizenship Act then in force"
         : "A citizen by operation of law";
     case "fails":
-      return "No paragraph of section 3(1) describes them";
+      return carriedPastDeath(status)
+        ? "No paragraph of section 3(1) describes them, and the claim carries past them"
+        : "No paragraph of section 3(1) describes them";
     case "undetermined":
       return "Not answerable yet";
     case "stopped":

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyChain } from "@/lib/c3/classify";
+import { carriedPastDeath, classifyChain } from "@/lib/c3/classify";
 import {
   femaleAnchorChain,
   gcmsChain,
@@ -870,6 +870,32 @@ describe("citizen despite death of parent", () => {
     const g0 = classifyChain(diedBefore1947).statuses[0];
     expect(g0.outcome).toBe("fails");
     expect(g0.effectiveDate).toBeNull();
+  });
+
+  it("says on the deceased ancestor's own card that the line carries on", () => {
+    // "No paragraph applies", against the person the whole claim anchors on,
+    // is true and by itself reads as a refusal. Reported from r/CanadianbyDescent
+    // twice over: once as a bug, and once as an argument that the ancestor must
+    // therefore be a (d) posthumously. They are not, and 3(1.3) is the proof:
+    // it says in terms that such a parent "did not become a citizen on that
+    // day", and would have had nothing to fix if they had.
+    const g0 = classifyChain(diedBefore1947).statuses[0];
+    expect(carriedPastDeath(g0)).toBe(true);
+    const note = g0.trace.find((t) => t.provision === "3(1.3)");
+    expect(note?.kind).toBe("note");
+    expect(note?.because).toMatch(/immediately before 15 February 1977/);
+    expect(note?.because).toMatch(/not the end of the line/);
+    expect(note?.because).toMatch(/paragraph \(q\)/);
+  });
+
+  it("claims no bridge for an ancestor no subsection can carry", () => {
+    const barred = diedBefore1947.map((p) =>
+      p.id === "g0"
+        ? { ...p, facts: { ceasedBritishSubject: true, declarationOfAlienage: true } }
+        : p,
+    );
+    expect(carriedPastDeath(classifyChain(barred).statuses[0])).toBe(false);
+    expect(carriedPastDeath(classifyChain(gcmsChain).statuses[0])).toBe(false);
   });
 
   it("reaches the same answer whether the ancestor died before 1947 or lived", () => {

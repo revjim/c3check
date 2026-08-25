@@ -451,6 +451,9 @@ function classifyPerson(
         orgId: null,
       };
     }
+    const bridged = predeceasedNote(person, place, pivot, counterfactual);
+    if (bridged !== null) trace.push(bridged);
+
     return {
       ...base,
       outcome: "fails",
@@ -898,6 +901,77 @@ function deathBeforePivotCounterfactual(ctx: RuleContext): DeathCounterfactual {
     wouldHave1949ActCitizen:
       formerAct.state === "citizen" && formerAct.from === NFLD_UNION,
     wouldHaveParagraphs: matched.filter((p) => !barred.includes(p)),
+  };
+}
+
+/**
+ * Whether a person no paragraph describes is one of the deaths the Act bridges.
+ *
+ * Exported because the report and the results page both have to say it. A card
+ * reading "no paragraph applies" against the anchor of the whole claim is true
+ * and, on its own, actively misleading.
+ */
+export function carriedPastDeath(status: Status): boolean {
+  return (
+    status.outcome === "fails" &&
+    status.deathDate !== null &&
+    (status.wouldHave1947ActCitizen ||
+      status.wouldHave1949ActCitizen ||
+      status.wouldHaveParagraphs.length > 0)
+  );
+}
+
+/**
+ * The line a predeceased ancestor's own reasoning carries.
+ *
+ * Someone born in Canada who kept British subject status and died before the
+ * pivot date is described by nothing: not (d), which asks whether they were a
+ * citizen immediately before 15 February 1977; not (m) or (n), which describe a
+ * status held *on* the pivot date; not (k), because dying is not ceasing to be
+ * a British subject. Assigning them no paragraph is right, and it is IRCC's own
+ * position, at ATIP p. 133: "deceased persons cannot be Canadian citizens nor
+ * acquire Canadian citizenship".
+ *
+ * But that person is usually the anchor the whole claim rests on, and a bare
+ * "no paragraph applies" against them reads as though the line stopped there.
+ * It does not: subsections 3(1.2) to 3(1.4) were written for this exact death.
+ * Their existence is also the answer to the standing argument that such a
+ * person is a (d) posthumously. If they were, Parliament would have had nothing
+ * to write these subsections about; 3(1.3) says in terms that the parent "died
+ * before January 1, 1947 and did not become a citizen on that day".
+ */
+function predeceasedNote(
+  person: Person,
+  place: BirthplaceClass,
+  pivot: IsoDate,
+  counterfactual: DeathCounterfactual,
+): RuleTrace | null {
+  const death = person.deathDate;
+  if (death === undefined) return null;
+
+  const bridge = counterfactual.wouldHave1947ActCitizen
+    ? { provision: "3(1.3)", child: "q" }
+    : counterfactual.wouldHave1949ActCitizen
+      ? { provision: "3(1.4)", child: "r" }
+      : counterfactual.wouldHaveParagraphs.length > 0
+        ? {
+            provision: "3(1.2)",
+            child: counterfactual.wouldHaveParagraphs.some(
+              (p) => p === "l" || p === "n",
+            )
+              ? "p"
+              : "o",
+          }
+        : null;
+  if (bridge === null) return null;
+
+  const where = place === "newfoundland" ? "Newfoundland" : "Canada";
+
+  return {
+    provision: bridge.provision,
+    sourceId: "citizenship-act",
+    kind: "note",
+    because: `died on ${death}, before ${pivot}, and no paragraph of section 3(1) as it now reads describes a person who did: paragraph (d) asks whether they were a citizen immediately before 15 February 1977, and paragraphs (m) and (n) describe a status held on the pivot date itself. Citizenship is not conferred on someone after their death, and this tool does not pretend otherwise. It is not the end of the line either. Subsection ${bridge.provision} was written for this death: it asks whether they would have been a citizen but for it, and the answer here is yes, so a child born outside ${where} before ${pivot} is a citizen under paragraph (${bridge.child}) in spite of it.`,
   };
 }
 

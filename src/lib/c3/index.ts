@@ -10,7 +10,7 @@
  * visible in the output rather than folded into the answer.
  */
 
-export { classifyChain } from "./classify";
+export { carriedPastDeath, classifyChain } from "./classify";
 export {
   ACT_1947,
   ACT_1977,

@@ -15,7 +15,7 @@
  */
 
 import type { Status } from "@/lib/c3";
-import { provisionOf } from "@/lib/c3";
+import { carriedPastDeath, provisionOf } from "@/lib/c3";
 import { formatBirthDate, formatDate, humaniseDates, plural } from "@/lib/format";
 import { amendmentWord } from "@/lib/report";
 import { Collapsible } from "./Collapsible";
@@ -172,7 +172,9 @@ function shortOutcome(status: Status): string {
     case "qualifies":
       return "A citizen, on the facts given";
     case "fails":
-      return "No paragraph applies";
+      return carriedPastDeath(status)
+        ? "No paragraph, and the line carries on"
+        : "No paragraph applies";
     case "undetermined":
       return "Not answerable yet";
     case "stopped":
@@ -212,7 +214,9 @@ function outcomeSentence(status: Status): string {
         ? "Already a citizen under the Canadian Citizenship Act as it then stood. No paragraph of section 3(1) as it now reads describes them, because none needs to."
         : "A citizen by operation of law, on the facts given.";
     case "fails":
-      return "No paragraph of section 3(1) describes them on the facts given.";
+      return carriedPastDeath(status)
+        ? "No paragraph of section 3(1) describes them: they died before the Act that would have made them a citizen came into force, and citizenship is not conferred on anyone after their death. That does not break the claim. The Act's own subsections for a citizen despite the death of a parent carry it to the next generation, and the reasoning further down names the one that does the work."
+        : "No paragraph of section 3(1) describes them on the facts given.";
     case "undetermined":
       return "Not answerable yet. Something this generation turns on has not been established.";
     case "stopped":

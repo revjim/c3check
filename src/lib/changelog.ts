@@ -28,6 +28,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-08-24",
+    summary: "Stopped an ancestor who died before 1947 reading like the end of the line",
+    detail:
+      "Someone born in Canada who kept British subject status and died before 1 January 1947 is described by no paragraph of section 3(1), and the tool said exactly that and no more: \"No paragraph applies\", against the person the whole claim anchors on. Their descendants have classified correctly since 22 August, but that card still read as a refusal, and it was read as one twice over: once as a bug, and once as an argument that such a person must therefore be a citizen under paragraph 3(1)(d) posthumously. They are not. Paragraph (d) describes a person who \"was a citizen immediately before February 15, 1977\", and subsection 3(1.3) says in terms that a parent in this position \"died before January 1, 1947 and did not become a citizen on that day\" -- it would have had nothing to correct if they had. The card now carries the reasoning instead of a dead end: what the death does, what it does not do, and which of the citizen-despite-death-of-parent subsections carries the claim to the next generation. No paragraph changed anywhere, in that line or any other. Nothing to re-run: a line that classified before classified correctly.",
+    credit: "Raised by ResearchJam1.",
+  },
+  {
     date: "2026-08-23",
     summary: "Stopped writing off a whole line because the ancestor in Canada was adopted",
     detail:
