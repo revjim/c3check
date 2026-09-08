@@ -476,7 +476,7 @@ export function reportText(
   line(`Citizenship Act as amended: ${ACT_AS_OF}`);
   line();
   para(
-    "Not legal or immigration advice. This is an educational tool that reads a statute. Only IRCC can decide whether someone is a citizen.",
+    "Not legal or immigration advice. This is an educational tool that reads a statute.",
   );
 
   // --- Headline ------------------------------------------------------------
@@ -717,7 +717,7 @@ function outcomeWord(status: Status): string {
     case "qualifies":
       return status.paragraph === null
         ? "Already a citizen under the Canadian Citizenship Act then in force"
-        : "A citizen by operation of law";
+        : "A citizen by operation of law, on the facts given";
     case "fails":
       return carriedPastDeath(status)
         ? "No paragraph of section 3(1) describes them, and the claim carries past them"

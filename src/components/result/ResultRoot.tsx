@@ -230,8 +230,7 @@ function Report({ line }: { line: LineDraft }) {
           <strong className="font-medium text-foreground">
             Not legal or immigration advice
           </strong>{" "}
-          and not written by a lawyer. Only IRCC can decide whether you are a
-          citizen. Verify any of this against the{" "}
+          and not written by a lawyer. Verify any of this against the{" "}
           <Link href="/sources" className="text-brand underline underline-offset-4">
             primary sources
           </Link>{" "}

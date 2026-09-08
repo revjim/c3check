@@ -22,8 +22,9 @@ export default function TermsPage() {
             not immigration advice.
           </strong>{" "}
           It is not affiliated with, endorsed by, or connected to Immigration,
-          Refugees and Citizenship Canada or the Government of Canada. By using
-          this site you accept these terms.
+          Refugees and Citizenship Canada or the Government of Canada. It reads
+          Canadian law only, and says nothing about the law of any other
+          country. By using this site you accept these terms.
         </p>
       </div>
 
@@ -35,11 +36,7 @@ export default function TermsPage() {
           reading aid for a complicated statute. It is not a decision, an
           application, or an assessment of your eligibility.
         </p>
-        <p>
-          Only IRCC can decide whether you are a Canadian citizen. Nothing this
-          site outputs binds IRCC in any way, and a result here has no legal
-          effect.
-        </p>
+        <p>A result here has no legal effect.</p>
       </Section>
 
       <Section title="It may be wrong">

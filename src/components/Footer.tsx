@@ -22,9 +22,10 @@ export function Footer() {
           <strong className="font-medium text-foreground">
             not legal or immigration advice
           </strong>{" "}
-          and is not affiliated with IRCC or the Government of Canada. Verify
-          any result against the primary sources and consult a licensed lawyer
-          or a CICC member before acting on it. Created by{" "}
+          and is not affiliated with IRCC or the Government of Canada. It reads
+          Canadian law only, and says nothing about the law of any other
+          country. Verify any result against the primary sources and consult a
+          licensed lawyer or a CICC member before acting on it. Created by{" "}
           <a
             href={AUTHOR_REDDIT_URL}
             target="_blank"
